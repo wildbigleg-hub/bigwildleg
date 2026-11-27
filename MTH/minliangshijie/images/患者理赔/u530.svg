@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="87px" height="78px" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <mask fill="white" id="clip38">
+      <path d="M 2145.5 1958  L 2171.5 1958  L 2171.5 1977  L 2145.5 1977  Z M 2114 1927  L 2201 1927  L 2201 2005  L 2114 2005  Z " fill-rule="evenodd" />
+    </mask>
+  </defs>
+  <g transform="matrix(1 0 0 1 -2114 -1927 )">
+    <path d="M 2114.5 1927.5  L 2200.5 1927.5  L 2200.5 2004.5  L 2114.5 2004.5  L 2114.5 1927.5  Z " fill-rule="nonzero" fill="#f2f2f2" stroke="none" />
+    <path d="M 2114.5 1927.5  L 2200.5 1927.5  L 2200.5 2004.5  L 2114.5 2004.5  L 2114.5 1927.5  Z " stroke-width="1" stroke="#797979" fill="none" />
+    <path d="M 2114.41524064959 1927.37228472032  L 2200.58475935041 2004.62771527968  M 2200.58475935041 1927.37228472032  L 2114.41524064959 2004.62771527968  " stroke-width="1" stroke="#797979" fill="none" mask="url(#clip38)" />
+  </g>
+</svg>

@@ -1,0 +1,3196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>安康可期 | 血液系统肿瘤患者用药保障权益项目（原型）</title>
+<style>
+  :root{
+    --sb:#222;
+    --ink:#24303a;
+    --ink2:#5c666d;
+    --ink3:#948a7d;
+    --line:#ece3d6;
+    --bg:#f8f4ee;
+    --card:#ffffff;
+    --radius:16px;
+    --ok:#12b76a;
+    --warn:#f2994a;
+    --danger:#e5484d;
+    --info:#2f80ed;
+    --purple:#9b51e0;
+  }
+  /* ===== 单一主题：安康可期（橙黄为主 / 浅蓝为辅）=====  */
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:
+      radial-gradient(1200px 600px at 15% -5%, #ffe7d8 0%, transparent 60%),
+      radial-gradient(1000px 520px at 100% 10%, #f4dfc6 0%, transparent 55%),
+      #efe7dc;
+    color:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    min-height:100vh;
+    padding-top:72px;   /* 让出顶部原型说明 + 时间档切换条的高度 */
+  }
+  .note-top{
+    position:fixed;top:10px;left:0;right:0;text-align:center;
+    font-size:12px;color:#7a8794;letter-spacing:.5px;z-index:5;
+    pointer-events:none;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px;
+  }
+  .note-top b{color:#4b5a66}
+  /* ===== 演示开关条（位于手机框之外）：时间档 + 入组申请状态 =====
+     时间档 1 = 9/18-9/20 疾病进展险权益未开放；档2 = 9/20 后 可进入申请
+     申请状态 待审核 / 审核通过 / 审核驳回 —— 影响「我的申请」页
+     始终单行：窗口过窄时横向滚动，不折行、不遮挡手机框 */
+  .demo-bar{position:fixed;left:0;right:0;top:34px;z-index:70;padding:0 12px;
+     overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .demo-bar::-webkit-scrollbar{display:none}
+  .demo-inner{display:flex;align-items:center;justify-content:center;gap:8px;min-width:max-content;margin:0 auto}
+  .demo-bar .sl-t{font-size:12px;color:#7a8794;letter-spacing:.5px;white-space:nowrap}
+  .demo-bar .sl-sep{flex:none;width:1px;height:16px;background:#ddd2c4;margin:0 4px}
+  .demo-bar .sl{border:1px solid #d8cec1;background:rgba(255,255,255,.86);color:#5c666d;font-size:12px;
+     font-weight:600;font-family:inherit;border-radius:20px;padding:7px 13px;cursor:pointer;white-space:nowrap;
+     transition:all .18s;backdrop-filter:blur(4px)}
+  .demo-bar .sl.on{background:linear-gradient(135deg,#ffc23d,#ff8800);border-color:transparent;color:#fff;
+     box-shadow:0 6px 16px -6px rgba(255,143,10,.75)}
+  .demo-bar .sl:active{transform:scale(.97)}
+  /* ===== iPhone X 外框 ===== */
+  .device{
+    /* —— 项目主题色：橙黄主色 / 浅蓝辅色 —— */
+    --brand:#f5a60a;
+    --brand-2:#ffc04d;
+    --brand-deep:#a96400;
+    --tint:#eaf3ff;
+    --tint-2:#b9d3f2;
+    --grad:linear-gradient(135deg,#ffc23d 0%,#ff8800 100%);
+    --grad-soft:linear-gradient(135deg,#fff7e8 0%,#ffefd8 100%);
+    --name:'安康可期';
+    --sh-c:rgba(255,143,10,.5);
+    position:relative;width:375px;height:812px;background:#fff;border-radius:46px;
+    box-shadow:0 30px 80px -18px rgba(30,50,70,.5), 0 0 0 12px #0e1216, 0 0 0 14px #3a4450;
+    overflow:hidden;
+    transform-origin:center;
+    transition:box-shadow .4s;
+  }
+  .device::before{ /* 刘海 */
+    content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:150px;height:26px;background:#000;border-radius:0 0 18px 18px;z-index:60;
+  }
+  .sb{position:absolute;top:0;left:0;right:0;height:44px;z-index:50;color:#000;font-size:13px;font-weight:600;
+      display:flex;justify-content:space-between;align-items:center;padding:8px 22px 0 18px;pointer-events:none;
+      background:transparent}
+  .sb .time{letter-spacing:.5px}
+  .sb svg{width:17px;height:12px;vertical-align:middle}
+  .sb .sig{margin-left:5px}
+  .homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;
+      border-radius:3px;background:#d7dde2;z-index:60}
+  .stage-phone{transform:scale(1)}
+  @media(max-width:430px){
+    .stage-phone{transform:scale(.88)}
+    body{align-items:flex-start;padding-top:72px}
+    .note-top{display:none}
+  }
+  @media(max-height:880px){
+    .stage-phone{transform:scale(min(.82,calc((100vh - 40px)/812)))}
+  }
+  /* ===== 页面容器 ===== */
+  #pages{position:absolute;inset:0;padding-top:0}
+  .page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;display:none;
+        background:var(--bg);padding-bottom:34px;-webkit-overflow-scrolling:touch}
+  .page.active{display:block;animation:fadein .32s ease}
+  @keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .page::-webkit-scrollbar{width:0}
+  .inner{max-width:375px}
+  /* 图标描边兜底：未单独指定描边色时跟随父级 color */
+  .page svg{stroke:currentColor}
+  .page svg[fill]>use{stroke:currentColor}
+  .dmat .thumb svg{stroke:var(--brand-deep)}
+  .res .th svg{stroke:var(--brand-deep)}
+  .mats-inline .mi2 .box svg{stroke:var(--brand-deep)}
+  /* （原选择手术页样式已移除） */
+  .oi-logo svg{stroke:#fff}
+  .cfm-hero .cico svg{stroke:#fff}
+  .done-hero .big svg{stroke:#fff}
+  .hl-ico svg{stroke:#fff}
+  .entry .ei svg use{stroke:inherit}
+
+  /* 通用导航条 */
+  .navbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:4px;padding:52px 8px 10px;
+      background:var(--tint);color:var(--brand-deep);box-shadow:0 1px 0 rgba(120,60,20,.04)}
+  .navbar h1{flex:1;text-align:center;font-size:17px;font-weight:700;color:var(--brand-deep);letter-spacing:.5px;padding-right:40px}
+  .back{width:34px;height:34px;border:none;background:transparent;color:var(--brand-deep);
+      display:flex;align-items:center;justify-content:center;border-radius:10px;cursor:pointer;font-size:20px;padding:0}
+  .back svg{width:22px;height:22px;stroke:var(--brand-deep)}
+  .back:active{background:rgba(0,0,0,.06)}
+  .navskip{width:40px;height:34px}
+
+  /* 通用卡片 / 标题 / 区块 */
+  .section-title{display:flex;align-items:center;gap:8px;margin:20px 16px 10px;font-size:15px;font-weight:700}
+  .section-title .bar{width:4px;height:15px;border-radius:2px;background:var(--grad)}
+  .section-title .more{margin-left:auto;font-size:11px;color:var(--ink3);font-weight:400}
+  .card{background:var(--card);border-radius:var(--radius);margin:0 16px 12px;padding:14px;box-shadow:0 1px 0 rgba(20,40,60,.03)}
+  .tip{display:flex;gap:8px;font-size:12px;color:var(--ink2);background:#faf4e9;border-radius:10px;padding:9px 11px;line-height:1.7;margin:0 0 12px}
+  .tip svg{flex:none;width:15px;height:15px;margin-top:3px}
+
+  /* 顶部为渐变头图的页面，状态栏文字用白色（带柔和阴影，滚动到浅色内容也可辨识） */
+  .device.topgrad .sb{color:#fff;text-shadow:0 1px 4px rgba(40,20,0,.35)}
+  .device.topgrad .sb svg{filter:drop-shadow(0 1px 3px rgba(40,20,0,.5))}
+  .device.topgrad .sb svg *{fill:#fff}
+
+  .btn{display:flex;align-items:center;justify-content:center;gap:6px;border:none;cursor:pointer;
+      font-size:15px;font-weight:700;border-radius:13px;padding:13px 0;letter-spacing:1px;transition:transform .12s,box-shadow .12s}
+  .btn:active{transform:scale(.985)}
+  .btn-primary{background:var(--grad);color:#fff;box-shadow:0 8px 18px -6px var(--sh-c);width:100%}
+  .btn-brand2{background:linear-gradient(135deg,#ffc23d,#ff8800);box-shadow:0 8px 18px -6px var(--sh-c)}
+  .btn-ghost{background:#fff;color:var(--brand-deep);border:1px solid var(--tint-2);width:100%}
+  .btn-solidline{background:transparent;border:1.5px solid #dfe6ec;color:#5a6b78}
+  .wrap-btn{margin:26px 16px 8px}
+  .mini{font-size:11px;color:var(--ink3);text-align:center;margin:10px 24px 0;line-height:1.7}
+
+  /* ============ ② 原“选择手术”页样式（该页面已移除，保留通用 LOGO 占位规则） ============ */
+  /* LOGO 示意图：未定稿前统一显示占位图形（描边随当前文字色 var(--brand-deep)） */
+  .logo-ic{height:100%;width:auto;display:block;color:var(--brand-deep);stroke:none}
+  .logo-box .logo-ic,.sum-title .logo-sm .logo-ic,.oi-logo .logo-ic{height:100%;width:auto}
+
+  /* 首页：底部悬浮操作按钮 */
+  .dock{position:absolute;left:12px;right:12px;bottom:30px;z-index:45;display:none;pointer-events:none}
+  .device.homedock .dock{display:flex;pointer-events:auto}
+  .dock .dbtn{width:100%;border:none;background:var(--grad);color:#fff;border-radius:18px;padding:16px 0;
+     font-size:16px;font-weight:800;letter-spacing:3px;display:flex;align-items:center;justify-content:center;gap:8px;
+     box-shadow:0 12px 26px -8px var(--sh-c);cursor:pointer;animation:dockin .35s ease}
+  .dock .dbtn svg{width:18px;height:18px;stroke:#fff}
+  .dock .dbtn small{font-size:11px;font-weight:500;letter-spacing:0;opacity:.92}
+  @keyframes dockin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .page#page-home{padding-bottom:118px}
+
+  /* 提交成功：静态消息 */
+  .msg-zone{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 44px 50px;text-align:center;box-sizing:border-box}
+  .msg-zone .msg-ico{width:80px;height:80px;border-radius:50%;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px -10px var(--sh-c)}
+  .msg-zone .msg-ico svg{width:38px;height:38px;stroke:#fff}
+  .msg-zone h2{font-size:19px;color:#24303a;letter-spacing:.5px;margin-top:18px}
+  .msg-zone p{font-size:13px;color:#5c666d;line-height:1.8;margin-top:10px}
+
+  /* 申请入组页：顶部身份证上传区 */
+  .id-head{display:flex;align-items:center;gap:10px;margin:14px 16px 10px;background:#fff;border-radius:14px;padding:12px 13px}
+  .id-head b{font-size:13px;color:#33414d;display:block;line-height:1.6}
+  .id-head p{font-size:10.5px;color:#8a6313;background:#fff4de;border-radius:6px;display:inline-block;padding:2px 7px;margin-top:6px;line-height:1.7}
+  .id-head .smp{margin-left:auto;flex:none;border:1px solid var(--tint-2);background:var(--tint);color:var(--brand-deep);font-size:12px;font-weight:600;border-radius:9px;padding:8px 12px;cursor:pointer}
+  .id-head .smp:active{background:var(--tint-2)}
+  #page-enroll .mat{margin-bottom:10px}
+  .sm-note{font-size:12.5px;color:var(--ink2);line-height:1.8;margin:4px 2px 12px}
+  .smgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .smd{border:1px dashed #d9c6a8;border-radius:14px;padding:10px;text-align:center;background:#fdf8ef}
+  .smd .ph{height:120px;border-radius:9px;background:repeating-linear-gradient(-45deg,#f6ead2 0 12px,#faf2e2 12px 24px);border:1px solid #ecd9b8;display:flex;align-items:center;justify-content:center;color:#c5a97a}
+  .smd .ph svg{width:34px;height:34px}
+  .smd b{display:block;font-size:12.5px;margin-top:8px;color:#33414d}
+  .smd span{font-size:10px;color:var(--ink3);display:block;margin-top:3px}
+
+  /* 申请页：身份证并排上传 */
+  .idcard-panel{margin:12px 16px 0;background:#fff;border-radius:16px;padding:12px}
+  .idcp-top{display:flex;align-items:center;gap:8px}
+  .idcp-top b{font-size:14px;color:#33414d;flex:1;letter-spacing:.5px}
+  .smp{border:1px solid var(--tint-2);background:var(--tint);color:var(--brand-deep);font-size:12px;font-weight:600;border-radius:9px;padding:7px 11px;cursor:pointer;flex:none}
+  .smp:active{background:var(--tint-2)}
+  .idcp-tip{font-size:10.5px;color:#8a6313;background:#fff4de;border-radius:6px;padding:3px 8px;margin-top:9px;line-height:1.7}
+  .idcell-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .idcell{position:relative;border:1.5px dashed #d9c4a6;border-radius:13px;background:#fdf8ef;cursor:pointer;overflow:hidden;transition:transform .12s}
+  .idcell:active{transform:scale(.97)}
+  .ic-head{display:flex;align-items:center;gap:6px;padding:9px 10px 0;font-size:12px;font-weight:600;color:#5a4a33}
+  .ocr-mini{font-size:9px;line-height:1.4;color:#fff;background:var(--grad);border-radius:4px;padding:1px 5px;font-weight:700}
+  .ic-body{height:88px;margin:8px 9px 6px;border-radius:9px;border:1px dashed #ecd9b8;background:repeating-linear-gradient(-45deg,#f6ead2 0 12px,#faf2e2 12px 24px);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#c5a97a;font-size:11.5px}
+  .ic-body svg{width:22px;height:22px;margin-bottom:2px}
+  .ic-body.ok{background:#eefbf2;border-color:#b9e2c6;color:#12b76a}
+  .ic-foot{display:flex;justify-content:space-between;padding:0 9px 9px;font-size:10.5px}
+  .ic-foot button{border:none;background:none;cursor:pointer;font-size:10.5px;padding:2px}
+  .ic-sample{color:var(--brand-deep);text-decoration:underline}
+  .ic-demo{color:#a07a12;text-decoration:underline}
+  .idcp-remind{font-size:10px;color:var(--ink3);margin:6px 2px 0;display:flex;gap:5px;align-items:center}
+  .idcp-remind svg{width:12px;height:12px}
+
+  /* 证明材料：多图上传 */
+  .doccard{background:#fff;border-radius:16px;margin:0 16px;padding:12px 12px 12px}
+  .doc-tip{font-size:11px;color:var(--ink3);line-height:1.8;margin-bottom:9px}
+  .doc-tip b{color:#33414d}
+  .docgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .docitem{position:relative;aspect-ratio:1;border-radius:10px;background:repeating-linear-gradient(-45deg,#f3ecdf 0 10px,#faf4e8 10px 20px);border:1px solid #ead9bb;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#a58a5c;overflow:hidden}
+  .docitem .dv{width:22px;height:22px;margin-bottom:3px;color:#a58a5c}
+  .docitem .df{font-size:9.5px;text-align:center;line-height:1.4;color:#8a7450;padding:0 2px}
+  .docitem .x{position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:rgba(90,70,40,.4);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;line-height:1}
+  .docitem.add{background:#fff;border:1.5px dashed #cdb890;color:#b39b72;cursor:pointer;flex-direction:column}
+  .docitem.add svg{width:20px;height:20px}
+  .docitem.add span{font-size:10px;margin-top:4px}
+  .doc-addbtn{width:100%;margin-top:10px;border:1px solid var(--tint-2);background:var(--tint);color:var(--brand-deep);font-size:12.5px;font-weight:600;border-radius:10px;padding:10px 0;cursor:pointer}
+  .doc-addbtn:active{background:var(--tint-2)}
+
+  /* 关联信息（可选）开关 */
+  .field.rela-row{justify-content:space-between}
+  .rela-row .lb{flex:1}
+  .rela-row .opt{font-size:10.5px;color:var(--ink3);font-style:normal;margin-left:2px}
+  .switch{flex:none;width:46px;height:26px;border-radius:20px;background:#e2e6ea;position:relative;display:block;transition:background .2s}
+  .switch .sw{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}
+  .switch.on{background:var(--brand)}
+  .switch.on .sw{left:23px}
+  .rel-tip{font-size:10.5px;color:var(--ink3);margin:2px 16px 9px;display:flex;align-items:center;gap:5px;line-height:1.6}
+  .rel-tip svg{width:12px;height:12px;flex:none}
+
+  /* 确认页：整体协议 + 签名 */
+  .agree-all{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:12.5px;color:#33414d;line-height:1.9}
+  .agree-all .cbx{margin-top:3px;flex:none}
+  .agree-all.on .cbx{background:var(--grad);border-color:transparent}
+  .agree-all.on .cbx svg{opacity:1}
+  .view-all{display:block;margin-top:10px;font-size:11px;color:var(--brand-deep);text-decoration:underline;background:none;border:none;cursor:pointer;padding:0}
+  .sg-head{font-size:13px;font-weight:700;color:#33414d;display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+  .signbox{position:relative;border:1.5px dashed var(--line);border-radius:12px;overflow:hidden;background:#fffdf6}
+  #signCv{display:block;width:100%;height:150px;touch-action:none;cursor:crosshair}
+  .sg-hint{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:11px;color:#bcae90;pointer-events:none;letter-spacing:1px}
+  .signbox.signed .sg-hint{display:none}
+  .sg-tools{display:flex;justify-content:flex-end;gap:8px;margin-top:9px}
+  .sg-tools button{border:none;background:#f3ede1;color:#6b5c40;font-size:11px;border-radius:8px;padding:6px 11px;cursor:pointer}
+  .sg-tools button:active{background:#e7dfcf}
+
+  /* 第三方实名认证页（参照真实 CA 认证页面：素色、非本项目主题） */
+  #page-auth{background:#f4f5f7}
+  .ext-top{position:sticky;top:0;z-index:40;background:#fff;display:flex;align-items:center;padding:52px 6px 8px;box-shadow:0 1px 0 #eceef0}
+  .ext-top .back{width:40px;height:40px;border:none;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#333}
+  .ext-top .back svg{width:22px;height:22px;stroke:#333}
+  .ext-top h1{flex:1;text-align:center;font-size:17px;font-weight:600;color:#1f2329;padding-right:46px}
+  .ext-body{padding:14px 14px 26px}
+  .ext-note{display:flex;gap:8px;align-items:flex-start;background:#fff7ec;border:1px solid #ffdfae;color:#8a6118;font-size:12px;line-height:1.8;border-radius:8px;padding:10px 12px}
+  .ext-note svg{width:15px;height:15px;flex:none;margin-top:2px;color:#f0a23a}
+  .ext-lab{font-size:13px;color:#1f2329;font-weight:600;margin:18px 2px 8px}
+  .ext-pick{background:#fff;border:1px solid #e3e6ea;border-radius:8px;display:flex;align-items:center;padding:13px 14px;font-size:14px;cursor:pointer}
+  .ext-pick .pv{flex:1;color:#1f2329}
+  .ext-pick .pt{color:#8a9099;font-size:13px;margin-right:8px}
+  .ext-pick .ar{color:#b6bcc4;font-size:16px}
+  .ext-card{background:#fff;border:1px solid #e3e6ea;border-radius:8px;overflow:hidden}
+  .ex-row{display:flex;align-items:center;min-height:50px;border-bottom:1px solid #eef0f2;padding:6px 14px;gap:10px}
+  .ex-row:last-child{border-bottom:none}
+  .ex-row .ex-t{width:96px;flex:none;color:#5b6066;font-size:13.5px}
+  .ex-row .ex-t i{color:#e5484d;font-style:normal;margin-left:2px}
+  .ex-row .ex-v{flex:1;display:flex;align-items:center;color:#1f2329;font-size:13.5px;min-width:0}
+  .ex-row input{flex:1;border:none;outline:none;font-size:13.5px;color:#1f2329;background:transparent;min-width:0}
+  .ex-row .lnk{color:#a81e24;font-size:12.5px;cursor:pointer;border:none;background:none;padding:0}
+  .code-btn2{border:1px solid #a81e24;color:#a81e24;background:#fff;font-size:12px;padding:7px 10px;border-radius:6px;cursor:pointer;flex:none}
+  .code-btn2:disabled{opacity:.5;border-color:#bbb;color:#999}
+  .ext-face{margin-top:10px;display:flex;gap:8px;font-size:12.5px;color:#5b6066;background:#fdf1f0;border:1px dashed #e2b6b3;border-radius:8px;padding:10px 12px;line-height:1.7}
+  .ext-face svg{width:15px;height:15px;flex:none;margin-top:2px;color:#a81e24}
+  .ext-agree{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#3a3f45;margin:14px 2px;cursor:pointer;line-height:1.7}
+  .ext-agree .cbx{margin-top:1px;flex:none}
+  .ext-agree.on .cbx{background:#a81e24;border-color:transparent}
+  .ext-agree.on .cbx svg{opacity:1}
+  .ext-sub{width:100%;border:none;background:#a81e24;color:#fff;font-size:16px;font-weight:600;letter-spacing:2px;border-radius:8px;padding:14px 0;cursor:pointer;margin-top:4px}
+  .ext-sub:active{opacity:.9}
+  .ext-tip{font-size:11px;color:#9aa0a6;text-align:center;margin-top:12px;line-height:1.7}
+  .method-sheet-row{display:flex;align-items:center;gap:10px;padding:15px 18px;font-size:15px;color:#1f2329;border-bottom:1px solid #eef0f2}
+  .method-sheet-row:last-child{border-bottom:none}
+  .method-sheet-row.cur{color:#a81e24;font-weight:600}
+  /* CA 认证 · 电子签名授权 提醒弹层操作 */
+  .ca-acts{padding:0 18px 18px}
+  .ca-acts .ca-linkbtn{display:block;width:100%;border:1.5px solid var(--tint-2);background:#fff;color:var(--brand-deep);font-size:14.5px;font-weight:600;letter-spacing:1px;border-radius:13px;padding:13px 0;margin-bottom:10px;cursor:pointer}
+  .ca-acts .ca-linkbtn:active{background:var(--tint)}
+  .ca-acts .ca-back{text-align:center;margin-top:12px}
+  .ca-acts .ca-back button{border:none;background:none;color:var(--ink3);font-size:12px;text-decoration:underline;cursor:pointer;letter-spacing:.5px}
+  /* CA 认证授权：居中弹窗（非底部吸附，第三方风格） */
+  .sheet-mask.ca-center{align-items:center;justify-content:center;padding:0 20px}
+  .sheet-mask.ca-center .sheet{width:100%;max-width:330px;margin:0;border-radius:18px;background:#fff;
+     transform:translateY(10px) scale(.95);opacity:.3;transition:transform .22s ease,opacity .22s ease;box-shadow:0 24px 60px -20px rgba(0,0,0,.5)}
+  .sheet-mask.ca-center.show .sheet{transform:none;opacity:1}
+  .sheet-mask.ca-center .grab{display:none}
+  .sheet-mask.ca-center .sheet-head{padding:20px 16px 2px;font-size:17px;color:#1f2329}
+  .sheet-mask.ca-center .sheet-body{padding:0}
+  .sheet-mask.ca-center .ca-acts{padding:4px 20px 22px}
+  .ca-acts .ca-linkbtn{border:1px solid #dfe3e7;color:#3a3f45;background:#fff}
+  .ca-acts .btn-primary{background:#a81e24;box-shadow:0 8px 18px -8px rgba(168,30,36,.6)}
+  /* 会员页三要素不一致提示（内联告警，参照截图） */
+  .err-three{display:flex;gap:8px;align-items:flex-start;background:#fff3e0;border:1px solid #ffd591;color:#ad6800;font-size:12.5px;line-height:1.8;border-radius:10px;padding:10px 12px;margin:0 16px 12px}
+  .err-three svg{width:15px;height:15px;flex:none;margin-top:2px;color:#f7a13b}
+  .sg-ok{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#0e9f5e;background:#e6f7ee;border-radius:20px;padding:3px 9px;font-weight:600}
+  .sg-ok svg{width:12px;height:12px}
+
+  /* 协议阅读弹层（左右切换 / 逐份同意） */
+  .agree-tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 14px 6px;background:#fff;scrollbar-width:none}
+  .agree-tabs::-webkit-scrollbar{display:none}
+  .agree-tabs .at{flex:none;white-space:nowrap;font-size:10.5px;color:var(--ink3);background:#f4efe6;border-radius:14px;padding:4px 9px;border:1px solid transparent;cursor:pointer}
+  .agree-tabs .at.cur{color:#fff;background:var(--grad);font-weight:600}
+  .agree-tabs .at.done{background:#e6f7ee;color:#0e9f5e}
+  .read-meta{display:flex;align-items:center;justify-content:space-between;margin:12px 16px 8px;font-size:11px;color:var(--ink3)}
+  .read-meta b{color:var(--brand-deep)}
+  .read-body{flex:1;overflow-y:auto;padding:0 16px 10px;background:#fbf8f2;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .read-actions{display:flex;align-items:center;gap:8px;padding:10px 14px 18px;background:#fff}
+  .read-actions .arr-btn{width:42px;height:44px;border:none;border-radius:11px;background:#f4efe6;color:#6b5c40;font-size:20px;cursor:pointer;flex:none}
+  .read-actions .arr-btn:disabled{opacity:.35}
+  .ra-btn{flex:1;border:none;border-radius:12px;padding:13px 0;font-size:14.5px;font-weight:700;letter-spacing:1px;cursor:pointer;color:#fff;background:var(--grad)}
+
+  /* ============ ③ 首页（项目介绍+入口） ============ */
+  .hero{background:var(--grad);padding:62px 18px 34px;color:#fff;border-radius:0 0 26px 26px;position:relative;overflow:hidden}
+  .hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.1)}
+  .hero::before{width:150px;height:150px;right:-50px;top:-40px}
+  .hero::after{width:90px;height:90px;left:-30px;bottom:-30px}
+  .hero .hh{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+  .logo-box{flex:none;height:54px;background:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:6px 10px;box-shadow:0 10px 22px -10px rgba(0,0,0,.35)}
+  .logo-box img{height:100%;width:auto;object-fit:contain;display:block}
+  .hero h1{font-size:19px;letter-spacing:1px;font-weight:800;display:flex;align-items:center;gap:8px}
+  .hero .hsub{margin-top:4px;font-size:12px;opacity:.94}
+  .hero .hicon{margin-left:auto;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.18);
+     display:flex;align-items:center;justify-content:center}
+  .hero .hicon svg{width:22px;height:22px}
+  .hero .hsub{text-shadow:0 1px 10px rgba(120,60,10,.18)}
+
+  /* 首页功能入口：始终单行展示（4~5 个入口等分宽度，不折行） */
+  .entry-panel{margin:-14px 16px 0;position:relative;z-index:2;background:#fff;border-radius:18px;padding:14px 6px;
+     box-shadow:0 8px 22px -14px rgba(30,50,70,.35)}
+  .entry-grid{display:flex;align-items:stretch;gap:2px}
+  .entry-done{display:block;font-size:9px;font-weight:600;color:#0e9f5e;margin-top:2px;letter-spacing:0}
+  .entry-done.wait{color:var(--ink3);font-weight:500}   /* 权益尚未开放 */
+  .entry{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;
+     padding:10px 2px 4px;cursor:pointer;border-radius:14px;background:#fbfdff}
+  .entry:active{background:var(--tint)}
+  .entry .ei{flex:none;width:44px;height:44px;border-radius:15px;background:var(--tint);border:1px solid var(--tint-2);display:flex;align-items:center;justify-content:center;position:relative;color:var(--brand-deep)}
+  .entry#entryExtra .ei{background:var(--grad-soft);border-color:#ffe3b8}   /* 疾病进展险权益（推荐入口）用暖色 */
+  .entry .ei svg{width:23px;height:23px;stroke:var(--brand-deep)}
+  .entry .dot{position:absolute;top:-2px;right:-2px;width:9px;height:9px;border-radius:50%;background:var(--brand);border:2px solid #fff}
+  /* 标签最多两行，固定两行高度以保证各入口对齐 */
+  .entry b{font-size:10.5px;line-height:1.32;font-weight:600;color:#33414d;text-align:center;
+     display:flex;align-items:center;justify-content:center;min-height:28px}
+
+  /* 首页静态介绍 */
+  .brief-banner{display:flex;gap:12px;align-items:center;background:var(--grad);color:#fff;border-radius:18px;margin:16px;padding:16px;
+      position:relative;overflow:hidden}
+  .brief-banner::after{content:"";position:absolute;right:-26px;top:-26px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.14)}
+  .brief-banner .bb{flex:1;position:relative;z-index:1}
+  .brief-banner h3{font-size:16px;letter-spacing:1px}
+  .brief-banner p{font-size:11.5px;margin-top:6px;line-height:1.8;opacity:.95}
+  .brief-banner .arr{width:30px;height:30px;flex:none;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center}
+  .brief-banner .arr svg{width:16px;height:16px}
+
+  .kv{width:100%;border-collapse:collapse;font-size:12.5px}
+  .kv td{padding:9px 2px;border-bottom:1px dashed #f2e8db;vertical-align:top;line-height:1.6}
+  .kv td:first-child{color:var(--ink3);width:86px;white-space:nowrap}
+  .kv tr:last-child td{border-bottom:none}
+  .kv .kval{color:var(--ink)}
+  .kv .ph{color:#c2ccd4}
+
+  .rel-list .rl{display:flex;gap:10px;padding:9px 2px;align-items:flex-start;border-bottom:1px dashed #f2e8db;font-size:12.5px;line-height:1.75;color:var(--ink2)}
+  .rel-list .rl:last-child{border-bottom:none}
+  .rel-list .rl .n{flex:none;width:18px;height:18px;border-radius:6px;background:var(--grad-soft);color:var(--brand-deep);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:2px}
+
+  .steps4{display:flex;margin-top:6px}
+  .step4{flex:1;text-align:center;position:relative}
+  .step4 .sp{width:34px;height:34px;margin:0 auto;border-radius:12px;background:var(--tint);display:flex;align-items:center;justify-content:center;color:var(--brand-deep);font-size:14px;font-weight:700;position:relative;z-index:1}
+  .step4 b{display:block;font-size:11.5px;margin-top:8px;color:#33414d}
+  .step4 span{font-size:10px;color:var(--ink3);display:block;margin-top:3px}
+  .step4:not(:first-child)::before{content:"";position:absolute;top:17px;left:-50%;width:100%;height:2px;background:linear-gradient(90deg,var(--tint-2),var(--brand-2));z-index:0}
+
+  .notice{display:flex;gap:9px;font-size:11.5px;color:#8b5a1f;background:#fff8ec;border:1px solid #f6e3b9;border-radius:12px;padding:10px 12px;line-height:1.8;margin:0 16px 14px}
+  .notice svg{flex:none;width:15px;height:15px;margin-top:2px;color:#e9a23b}
+  .ref-only{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--ink3);border:1px solid #e2e7ec;border-radius:4px;padding:1px 6px;background:#f7f9fb}
+  .ref-only svg{width:10px;height:10px}
+  .homefoot{text-align:center;color:#a9b3bc;font-size:10px;line-height:1.9;padding:8px 30px 4px}
+  .homefoot b{color:#7a8794}
+
+  /* 项目介绍正文（参照运营长图文） */
+  .lead-txt{font-size:13px;color:var(--ink2);line-height:2.05;margin:0}
+  .lead-txt b{color:var(--brand-deep);font-weight:700}
+  .lead-txt + .lead-txt{margin-top:10px}
+  /* 项目介绍：权益列表（V2.0 双权益 —— 权益一 药品福利权益 / 权益二 疾病进展保险） */
+  .rights{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .rights .rt{display:flex;align-items:center;gap:9px;background:var(--grad-soft);border:1px solid var(--tint-2);border-radius:11px;padding:10px 12px}
+  .rights .rt .rn{flex:none;width:22px;height:22px;border-radius:7px;background:var(--grad);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .rights .rt b{font-size:13px;color:#33414d}
+  .fn{display:flex;gap:6px;font-size:10.5px;color:#98a5b0;line-height:1.9;margin:2px 4px 0}
+  .fn i{flex:none;color:var(--brand-2);font-style:normal}
+  .cond-row{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:var(--ink2);line-height:1.85;padding:9px 2px;border-bottom:1px dashed #f2e8db}
+  .cond-row:last-child{border-bottom:none}
+  .cond-row .cd{flex:none;width:19px;height:19px;margin-top:2px;border-radius:6px;background:var(--grad-soft);color:var(--brand-deep);
+     font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .cond-row b{color:#33414d}
+  .case-band{display:flex;align-items:center;gap:10px;background:var(--grad-soft);border:1px solid var(--tint-2);border-radius:13px;padding:11px 12px;margin:2px 0 12px}
+  .case-band .ci{flex:none;width:38px;height:38px;border-radius:12px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800}
+  .case-band b{font-size:13px;color:#33414d;display:block}
+  .case-band p{font-size:11px;color:var(--ink2);line-height:1.7;margin-top:3px}
+  .case-hl{display:flex;gap:8px;font-size:12.5px;color:#33414d;line-height:1.85;background:var(--grad);color:#fff;border-radius:12px;padding:11px 13px;margin:12px 0 4px}
+  .case-hl svg{width:16px;height:16px;flex:none;margin-top:2px}
+  .option-head{display:flex;align-items:center;gap:9px;margin:16px 0 4px}
+  .option-head .ot{flex:none;width:30px;height:30px;border-radius:9px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+  .option-head b{font-size:14.5px;color:#33414d}
+  .option-head small{margin-left:auto;font-size:10.5px;color:var(--brand-deep);font-weight:600;background:var(--tint);padding:3px 9px;border-radius:20px;flex:none}
+  .mode-note{background:#fff;border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:10px;padding:9px 11px;font-size:11.5px;color:var(--ink2);line-height:1.85;margin:6px 0 12px}
+  .ts-time{display:flex;gap:12px;padding:7px 0;border-bottom:1px dashed #f2e8db}
+  .ts-time:last-child{border-bottom:none}
+  .ts-time .d{flex:none;width:88px;font-size:12.5px;font-weight:800;color:var(--brand-deep);padding-top:1px}
+  .ts-time .x{flex:1;font-size:12px;color:var(--ink2);line-height:1.85}
+  .ts-time .x b{color:#33414d}
+  .ts-time .x i{font-style:normal;color:var(--brand-deep);font-weight:700}
+  .mode-note b{color:var(--brand-deep)}
+  .case-hl b{color:#fff;font-weight:800;text-shadow:0 1px 3px rgba(130,55,0,.45)}
+  .case-hl{font-weight:400}
+  .fn i{color:var(--brand)}
+  .option-head small{color:var(--brand-deep);background:var(--tint)}
+
+  /* ---- Word 首页正文 ---- */
+  .sub-h{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:#33414d;margin:6px 0 2px}
+  .sub-h .sbar{width:4px;height:14px;border-radius:2px;background:var(--grad)}
+  .sub-h + .cond-row{margin-top:6px}
+  .cond-row .cd.b{background:var(--tint);color:var(--brand-deep)}
+  .case-extra{margin-top:2px}
+  /* 理赔案例：两步 + 满足条件说明 */
+  .cs-flow{margin-top:4px}
+  .cs-box{display:flex;align-items:center;gap:10px;background:var(--grad-soft);border:1px solid var(--tint-2);border-radius:12px;padding:10px 13px}
+  .cs-box .no{flex:none;width:24px;height:24px;border-radius:8px;background:var(--grad);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .cs-box b{font-size:13.5px;color:#33414d}
+  .cs-box i{font-style:normal;margin-left:auto;flex:none;font-size:11px;color:var(--brand-deep);font-weight:600;padding-left:8px}
+  .cs-mid{display:flex;gap:11px;padding:0 2px}
+  .cs-mid .ln{flex:none;width:0;border-left:2px dashed var(--brand-2);margin:0 12px 0 24px}
+  .cs-mid .exp{font-size:12px;color:var(--ink2);line-height:1.9;padding:9px 0 8px;min-width:0}
+  .cs-mid .exp b{color:var(--brand-deep)}
+  .cs-flow .cs-box:last-child{margin-top:0}
+  .material-item{padding:11px 2px;border-bottom:1px dashed #f2e8db}
+  .material-item:last-child{border-bottom:none}
+  .material-item .mn{display:flex;gap:10px}
+  .material-item .no{flex:none;width:20px;height:20px;margin-top:1px;border-radius:7px;background:var(--grad-soft);color:var(--brand-deep);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .material-item .mbody{flex:1;font-size:12.5px;color:var(--ink2);line-height:1.85;min-width:0}
+  .material-item .mbody b{color:#33414d}
+  .material-item .ms{margin:6px 0 0 30px;font-size:11px;color:#98a5b0;line-height:1.9}
+  .material-item .ms div{display:flex;gap:6px}
+  .material-item .ms div i{font-style:normal;color:var(--brand);flex:none}
+  .faq{border-bottom:1px dashed #f2e8db;padding:12px 2px}
+  .faq:last-child{border-bottom:none}
+  .faq .q{display:flex;gap:8px;font-size:13px;font-weight:700;color:#33414d}
+  .faq .q i{font-style:normal;flex:none;width:19px;height:19px;border-radius:6px;background:var(--grad);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .faq .a{font-size:12.5px;color:var(--ink2);line-height:1.9;margin:8px 0 2px 27px}
+  .faq .a em{font-style:normal;color:var(--ink);font-weight:600}
+  .svc{display:flex;align-items:center;gap:14px}
+  .svc .sci{flex:none;width:52px;height:52px;border-radius:16px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center}
+  .svc .sci svg{width:26px;height:26px}
+  .svc b{font-size:20px;letter-spacing:1px;color:var(--brand-deep);display:block}
+  .svc p{font-size:12px;color:var(--ink2);line-height:1.8;margin-top:4px}
+  .hot-call{width:100%;margin-top:14px;border:none;background:var(--grad);color:#fff;font-size:14px;font-weight:700;letter-spacing:2px;padding:12px 0;border-radius:12px;cursor:pointer}
+
+  /* ============ 通用表单 ============ */
+  .group-head{display:flex;align-items:center;gap:8px;margin:20px 18px 6px;font-size:14px;font-weight:700;color:#2f3e4a}
+  .group-head .gh-ico{width:22px;height:22px;border-radius:7px;background:var(--grad);display:flex;align-items:center;justify-content:center}
+  .group-head .gh-ico svg{width:13px;height:13px;stroke:#fff}
+  .group-head .num{color:var(--ink3);font-size:11px;margin-left:auto;font-weight:400}
+  .field{margin:0 16px 12px;background:#fff;border-radius:13px;padding:11px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 1px 0 rgba(20,40,60,.02)}
+  .field .lb{font-size:13px;color:var(--ink2);width:88px;flex:none}
+  .field input,.field select{flex:1;border:none;outline:none;font-size:14px;color:var(--ink);background:transparent;min-width:0}
+  .field input::placeholder,.field textarea::placeholder{color:#b9c3cb}
+  .field .required{color:var(--danger);margin-left:2px}
+  .field .chk{flex:none;color:var(--ink3);font-size:12px}
+  .field.disabled{background:#f7f8fa}
+  .field.disabled input{color:#7c8892}
+  .field.ocr-hl{background:var(--tint);border:1px solid var(--tint-2)}
+  .field textarea{flex:1;border:none;outline:none;resize:none;font-size:13px;color:var(--ink);background:transparent;min-height:52px;font-family:inherit}
+
+  /* 上传材料 */
+  .mat{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;position:relative}
+  .mat-flag{position:absolute;top:-1px;left:14px;font-size:10px;padding:3px 8px;border-radius:0 0 8px 8px;color:#fff}
+  .mat .mh{display:flex;gap:11px}
+  .mat .mi{width:44px;height:44px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center}
+  .mi.doc{background:#eef5ff}.mi.doc svg{stroke:#3d86f0}
+  .mi.card{background:#fff3ea}.mi.card svg{stroke:#f08a3d}
+  .mi.med{background:#eafaf4}.mi.med svg{stroke:#10a87a}
+  .mi.money{background:#fff0f0}.mi.money svg{stroke:#ee5d5d}
+  .mi svg{width:22px;height:22px}
+  .mat .mt{flex:1}
+  .mat .mt b{font-size:13.5px;display:flex;align-items:center;gap:6px}
+  .mat .mt .ocr{font-size:10px;font-weight:700;color:var(--brand-deep);background:var(--tint);border-radius:4px;padding:1px 5px}
+  .mat .mt p{font-size:11px;color:var(--ink3);line-height:1.6;margin-top:3px}
+  .mat .mb{display:flex;gap:8px;margin-top:10px;align-items:center}
+  .up-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;border:1.5px dashed #c9d3db;background:#fafcfd;
+      color:#5f6f7b;font-size:12.5px;font-weight:600;border-radius:10px;padding:9px 0;cursor:pointer}
+  .up-btn:active{background:#f0f5f7}
+  .up-btn svg{width:15px;height:15px}
+  .demo-btn{border:1.5px solid var(--tint-2);color:var(--brand-deep);background:var(--tint);font-size:12.5px;font-weight:600;border-radius:10px;padding:9px 12px;cursor:pointer}
+  .mat .res{display:none;align-items:center;gap:10px;margin-top:10px}
+  .mat.done .res{display:flex}
+  .mat.done .up-area{display:none}
+  .res .th{width:52px;height:40px;border-radius:8px;background:var(--grad-soft);border:1px solid var(--tint-2);flex:none;
+      display:flex;align-items:center;justify-content:center;color:var(--brand-deep)}
+  .res .th svg{width:18px;height:18px}
+  .res .ri{flex:1;min-width:0}
+  .res .ri b{font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .res .ri span{font-size:10.5px;color:var(--ok);display:flex;align-items:center;gap:3px}
+  .res .ri span svg{width:11px;height:11px}
+  .res .del{border:none;background:none;color:var(--ink3);cursor:pointer;width:28px;height:28px;border-radius:8px}
+  .res .del:hover{background:#f2f5f7}
+  .res .del svg{width:16px;height:16px}
+  .ocr-result{margin:2px 16px 10px;background:var(--tint);border:1px dashed var(--brand-2);border-radius:12px;padding:10px 13px;display:none}
+  .ocr-result b{font-size:12px;color:var(--brand-deep);display:flex;align-items:center;gap:6px}
+  .ocr-result b svg{width:13px;height:13px}
+  .ocr-result .kvline{display:flex;gap:6px;font-size:12px;color:var(--ink2);margin-top:8px;flex-wrap:wrap}
+  .ocr-result .kvline .k{color:var(--ink3)}
+  .ocr-result .kvline .v{color:var(--ink);font-weight:600}
+
+  /* 协议列表 */
+  .agree-panel{margin:0 16px}
+  .agree-item{display:flex;align-items:center;gap:10px;padding:11px 12px;background:#fff;border:1px solid var(--line);
+     border-radius:12px;margin-bottom:9px;cursor:pointer;transition:border-color .2s}
+  .agree-item:active{background:#fbfcfd}
+  .cbx{width:21px;height:21px;border-radius:7px;border:2px solid #cfd8df;flex:none;display:flex;align-items:center;justify-content:center;transition:all .18s;background:#fff}
+  .cbx svg{width:12px;height:12px;stroke:#fff;opacity:0}
+  .agree-item.on .cbx{background:var(--grad);border-color:transparent}
+  .agree-item.on .cbx svg{opacity:1}
+  .agree-item .an{font-size:13px;color:#33414d;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .agree-item .ap{font-size:11px;color:var(--brand-deep);border:none;background:none;flex:none;cursor:pointer;padding:4px}
+  .agree-item .arr{color:#c2ccd4;font-size:13px}
+
+  /* 提交栏（不透明卡片，底部贴边铺满，避免露出缝隙） */
+  .submit-bar{position:sticky;bottom:0;z-index:40;background:#fff;
+     box-shadow:0 -10px 22px -12px rgba(20,40,60,.22);
+     border-top:1px solid var(--tint-2);
+     padding:12px 18px 22px}
+  .submit-bar::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;
+     background:var(--tint-2)}
+  .submit-bar .sb-line{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--ink3);margin-bottom:9px;gap:8px}
+  .submit-bar .cnt{color:var(--brand-deep);font-weight:700;flex:none}
+  .submit-bar .btn{box-shadow:none}
+  /* 凡页面底部使用 .submit-bar 的，页面自身 padding-bottom 必须为 0，
+     否则 sticky 底栏会粘在离屏幕底部 padding 的位置，下方露出内容（吸附留缝） */
+  .page#page-enroll{padding-bottom:0}
+  .page#page-enroll .agree-panel{margin-bottom:8px}
+  .page#page-confirm{padding-bottom:0}
+  .page#page-extra{padding-bottom:0}
+  .page#page-extraconfirm{padding-bottom:0}
+  /* 上传按钮行（疾病进展险权益申请页）：两个按钮并排 */
+  .up-row{display:flex;gap:8px;align-items:center;margin-top:9px}
+
+  /* toast */
+  #toast{position:absolute;top:120px;left:50%;transform:translate(-50%,-6px);z-index:200;background:rgba(30,40,48,.94);color:#fff;
+     font-size:13px;padding:10px 18px;border-radius:22px;max-width:86%;text-align:center;opacity:0;pointer-events:none;
+     transition:all .25s;box-shadow:0 10px 26px -8px rgba(0,0,0,.4)}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ============ 确认投保信息 ============ */
+  .cfm-hero{background:var(--grad);color:#fff;padding:26px 18px 40px;text-align:center;position:relative;border-radius:0 0 26px 26px}
+  .cfm-hero .cico{width:62px;height:62px;margin:0 auto 12px;border-radius:50%;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.5);
+     display:flex;align-items:center;justify-content:center;animation:pop .4s ease}
+  .cfm-hero .cico svg{width:32px;height:32px}
+  @keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+  .cfm-hero h2{font-size:19px;letter-spacing:1px}
+  .cfm-hero p{font-size:12px;opacity:.92;margin-top:8px;line-height:1.7}
+  .tagline-chips{display:flex;justify-content:center;gap:8px;margin-top:12px}
+  .tagline-chips span{font-size:11px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.3);padding:3px 10px;border-radius:20px}
+
+  .sum-card{margin:-22px 16px 12px;position:relative;z-index:2;background:#fff;border-radius:18px;padding:16px 16px 6px;box-shadow:0 8px 24px -14px rgba(30,50,70,.3)}
+  .sum-title{display:flex;align-items:center;gap:8px;padding-bottom:12px;border-bottom:1px solid #f1f4f6}
+  .sum-title .logo-sm{flex:none;height:40px;background:#fff;border:1px solid var(--line);border-radius:11px;display:flex;align-items:center;justify-content:center;padding:6px 8px}
+  .sum-title .logo-sm img{height:100%;width:auto;object-fit:contain;display:block}
+  .sum-title b{font-size:15px;display:block}
+  .sum-title span{font-size:11px;color:var(--ink3);display:block;margin-top:3px}
+  .edit-link{margin-left:auto;border:none;background:var(--tint);color:var(--brand-deep);font-size:12px;padding:6px 12px;border-radius:20px;cursor:pointer;font-weight:600}
+  .kv2{width:100%;border-collapse:collapse;font-size:13px}
+  .kv2 td{padding:10px 0;border-bottom:1px dashed #f1f4f6;vertical-align:top;line-height:1.6}
+  .kv2 tr:last-child td{border-bottom:none}
+  .kv2 td:first-child{color:var(--ink3);width:92px}
+  .kv2 td:last-child{color:var(--ink);font-weight:500;text-align:right}
+
+  .mats-inline{display:flex;gap:9px;flex-wrap:wrap}
+  .mats-inline .mi2{width:74px;text-align:center}
+  .mats-inline .mi2 .box{height:58px;border-radius:9px;background:var(--grad-soft);border:1px solid var(--tint-2);display:flex;align-items:center;justify-content:center;color:var(--brand-deep);position:relative}
+  .mats-inline .mi2 .box svg{width:20px;height:20px}
+  .mats-inline .mi2 .box::after{content:"✓";position:absolute;right:-4px;top:-4px;width:15px;height:15px;border-radius:50%;background:var(--ok);color:#fff;font-size:10px;line-height:15px;text-align:center}
+  .mats-inline .mi2 span{font-size:9.5px;color:var(--ink3);display:block;margin-top:5px;line-height:1.4}
+
+  .agree-ck-summary{padding:2px 0}
+  .agree-ck-summary .ac{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:var(--ink2);line-height:1.7;padding:5px 0}
+  .agree-ck-summary .ac .n{color:var(--brand-deep);font-weight:800;flex:none}
+  .agree-ck-summary .ac b{color:var(--ink)}
+
+  /* 确认弹窗（协议预览 / 提交确认） */
+  .sheet-mask{position:absolute;inset:0;z-index:90;background:rgba(20,28,36,.5);opacity:0;pointer-events:none;transition:opacity .22s;display:flex;align-items:flex-end}
+  .sheet-mask.show{opacity:1;pointer-events:auto}
+  .sheet{width:100%;background:#f7f9fb;border-radius:22px 22px 0 0;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-height:86%;display:flex;flex-direction:column}
+  .sheet-mask.show .sheet{transform:none}
+  .sheet .grab{margin:8px auto 4px;width:40px;height:4px;border-radius:3px;background:#d5dce2}
+  .sheet .sheet-head{padding:4px 18px 12px;display:flex;align-items:center;justify-content:center;position:relative;font-size:16px;font-weight:700;color:#2f3e4a}
+  .sheet .sheet-close{position:absolute;right:14px;top:6px;width:30px;height:30px;border-radius:50%;border:none;background:#eef2f4;color:#5a6b78;cursor:pointer;font-size:14px}
+  .sheet .sheet-body{flex:1;overflow-y:auto;padding:0 18px 10px}
+  .agree-doc{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;font-size:12.5px;color:var(--ink2);line-height:2}
+  .agree-doc h4{color:var(--ink);font-size:14px;margin-bottom:8px;text-align:center;letter-spacing:1px}
+  .agree-doc .sign{margin-top:14px;font-size:11px;color:#a9b3bc}
+  .agree-doc .mark{background:#fff8ec;border:1px solid #f6e3b9;color:#9a6b1e;border-radius:8px;padding:8px 10px;font-size:11px;margin-top:10px}
+  .sheet-actions{display:flex;gap:10px;padding:12px 18px 26px;background:#f7f9fb}
+  .sheet-actions .btn{width:100%}
+
+  /* 提交成功页 */
+  .done-zone{padding:0 18px}
+  .done-hero{text-align:center;padding:46px 20px 20px}
+  .done-hero .big{width:84px;height:84px;margin:0 auto;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;box-shadow:0 16px 34px -12px rgba(18,183,106,.5);animation:pop .45s ease}
+  .done-hero .big svg{width:44px;height:44px}
+  .done-hero h2{margin-top:18px;font-size:20px;letter-spacing:.5px}
+  .done-hero p{font-size:12.5px;color:var(--ink2);margin-top:8px;line-height:1.8}
+  .rail{display:flex;align-items:flex-start;margin:22px 6px 0}
+  .rail .node{flex:1;text-align:center;position:relative;font-size:11px}
+  .rail .node .nd{width:26px;height:26px;margin:0 auto;border-radius:50%;background:#e9eef2;color:#a9b3bc;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+  .rail .node .nd svg{width:14px;height:14px}
+  .rail .node.on .nd{background:var(--brand);color:#fff;box-shadow:0 4px 10px -3px rgba(0,0,0,.25)}
+  .rail .node.done .nd{background:var(--ok);color:#fff}
+  .rail .node b{display:block;margin-top:7px;color:var(--ink);font-weight:600}
+  .rail .node span{font-size:9.5px;color:var(--ink3);display:block;margin-top:2px}
+  .rail .node::before{content:"";position:absolute;top:13px;left:-50%;width:100%;height:2px;background:#e9eef2;z-index:0}
+  .rail .node.on::before,.rail .node.done::before{background:var(--grad)}
+  .rail .node:first-child::before{display:none}
+
+  /* ============ 我的订单 ============ */
+  .order-list{margin:0 16px}
+  .order-item{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 4px 14px -8px rgba(30,50,70,.15);cursor:pointer;border:1px solid #eef2f5}
+  .order-item:active{background:#fafcfd}
+  .oi-top{display:flex;align-items:center;gap:10px}
+  .oi-logo{flex:none;height:40px;border-radius:11px;background:#fff;border:1px solid var(--tint-2);display:flex;align-items:center;justify-content:center;padding:6px 8px}
+  .oi-logo img{height:100%;width:auto;object-fit:contain;display:block}
+  .oi-title{flex:1;min-width:0}
+  .oi-title b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .oi-title .pname{font-size:11px;color:var(--brand-deep);font-weight:600;display:block}
+  .oi-top .oi-title b{color:#2f3e4a}
+  .st{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3.5px 9px;border-radius:20px;flex:none}
+  .st svg{width:11px;height:11px}
+  .st-blue{background:#eaf2ff;color:#2f6fd6}
+  .st-orange{background:#fff2e2;color:#e08612}
+  .st-green{background:#e6f7ee;color:#0e9f5e}
+  .st-red{background:#fdeeee;color:#d63a40}
+  .st-purple{background:#f2ecfd;color:#8a4fd8}
+  .st-gray{background:#f2e8db;color:#7a8794}
+  .oi-mid{display:flex;gap:10px;align-items:center;background:#f7f9fb;border-radius:10px;padding:9px 11px;margin-top:11px}
+  .oi-mid .icon{width:26px;height:26px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+  .oi-mid .icon svg{width:15px;height:15px;stroke:var(--brand-deep)}
+  .oi-mid .txt{flex:1;min-width:0}
+  .oi-mid .txt b{font-size:12px;display:block;color:#33414d}
+  .oi-mid .txt span{font-size:10px;color:var(--ink3);display:block;margin-top:2px}
+  .oi-mid .go{color:#c2ccd4;font-size:14px}
+  .oi-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:10.5px;color:var(--ink3)}
+  .oi-foot .no{letter-spacing:.5px}
+  .empty{text-align:center;padding:80px 30px;color:#9aa7b1}
+  .empty svg{width:64px;height:64px;stroke:#cfd8df;margin-bottom:14px}
+  .empty b{display:block;font-size:14px;color:#5a6b78}
+  .empty p{font-size:11.5px;color:var(--ink3);margin-top:6px;line-height:1.8}
+
+  /* 订单详情 */
+  .dt-hero{position:relative;padding:22px 18px 40px;color:#fff}
+  .dt-hero .grad{position:absolute;inset:0;background:var(--grad);border-radius:0 0 26px 26px}
+  .dt-hero .grad::after{content:"";position:absolute;right:-34px;top:-24px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.12)}
+  .dt-hero .rel{position:relative;z-index:2}
+  .dt-hero .st{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.35)}
+  .dt-hero h2{margin-top:12px;font-size:19px;letter-spacing:.5px}
+  .dt-hero .meta{font-size:11.5px;opacity:.94;margin-top:6px;line-height:1.8}
+  .dt-hero .meta b{font-weight:700}
+  .dt-panel{margin:-24px 16px 0;position:relative;z-index:2;background:#fff;border-radius:18px;padding:16px;box-shadow:0 8px 24px -16px rgba(30,50,70,.35)}
+  .reason{background:#fdeeee;border:1px solid #f6cfd0;border-radius:12px;padding:11px 13px;margin-top:12px;font-size:12.5px;color:#b23a40;line-height:1.8}
+  .reason b{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#c22b31}
+  .reason b svg{width:14px;height:14px}
+
+  .tl{list-style:none;position:relative;margin:4px 2px 2px 6px}
+  .tl li{padding:0 0 20px 30px;position:relative;border-left:2px solid var(--tint-2)}
+  .tl li:last-child{border-left:2px solid transparent;padding-bottom:0}
+  .tl li::before{content:"";position:absolute;left:-8px;top:0;width:14px;height:14px;border-radius:50%;background:#e9eef2;border:2.5px solid #fff;box-shadow:0 0 0 1.5px #d8e0e6}
+  .tl li.on::before{background:var(--brand);box-shadow:0 0 0 1.5px var(--brand)}
+  .tl li.done::before{background:var(--ok);box-shadow:0 0 0 1.5px var(--ok)}
+  .tl li.warn::before{background:var(--warn);box-shadow:0 0 0 1.5px var(--warn)}
+  .tl li.fail::before{background:var(--danger);box-shadow:0 0 0 1.5px var(--danger)}
+  .tl .t{font-size:13px;font-weight:600;color:#33414d;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .tl .ts{font-size:10.5px;color:var(--ink3);margin-top:4px;line-height:1.6}
+  .tl .tx{font-size:12px;color:var(--ink2);margin-top:3px;line-height:1.7}
+
+  .dmat{display:flex;gap:11px;align-items:center;background:#fafcfd;border:1px solid #eef2f5;border-radius:12px;padding:10px;margin-bottom:9px}
+  .dmat .thumb{width:52px;height:42px;border-radius:8px;background:var(--grad-soft);border:1px solid var(--tint-2);flex:none;display:flex;align-items:center;justify-content:center;color:var(--brand-deep);position:relative}
+  .dmat .thumb svg{width:20px;height:20px}
+  .dmat .thumb i{position:absolute;inset:0;border-radius:8px;font-style:normal;overflow:hidden}
+  .dmat .thumb i:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent 0 6px,rgba(0,0,0,.03) 6px 12px)}
+  .dmat .dm{flex:1;min-width:0}
+  .dmat .dm b{font-size:12.5px;display:block;color:#33414d}
+  .dmat .dm span{font-size:10.5px;color:var(--ink3);display:block;margin-top:2px}
+  .dmat .dms{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:20px;flex:none}
+  .dms-ok{background:#e6f7ee;color:#0e9f5e}
+  .dms-ng{background:#fdeeee;color:#d63a40}
+  .dms-wa{background:#fff2e2;color:#e08612}
+  .dms-none{background:#f2e8db;color:#9aa7b1}
+
+  /* 投保信息 / 保障凭证 */
+  .voucher{background:#fff;border-radius:18px;margin:0 16px;overflow:hidden;box-shadow:0 10px 30px -16px rgba(30,50,70,.35);position:relative}
+  .voucher .vk{background:var(--grad);color:#fff;padding:20px 18px 26px;position:relative;overflow:hidden}
+  .voucher .vk::after{content:"";position:absolute;left:-40px;bottom:-70px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.12)}
+  .voucher .vk .row{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+  .voucher .vk h3{font-size:16px}
+  .voucher .vk .ver{font-size:10px;background:rgba(255,255,255,.25);padding:2px 8px;border-radius:20px;margin-left:auto}
+  .voucher .vk .vno{font-size:11px;opacity:.9;margin-top:10px;position:relative;z-index:1;letter-spacing:1px}
+  .voucher .vk .amt{margin-top:14px;font-size:13px;position:relative;z-index:1}
+  .voucher .vk .amt b{font-size:30px;letter-spacing:1px}
+  .voucher .cut{display:flex}
+  .voucher .cut .dotwrap{flex:1;display:flex;justify-content:space-between;padding:0 8px;position:relative;height:16px}
+  .voucher .cut .dotwrap i{width:16px;height:16px;border-radius:50%;background:var(--bg);margin-top:-8px}
+  .voucher .vbody{padding:16px 18px 8px}
+  .voucher .torn{border-top:1px dashed #dde4ea;margin:0 18px}
+
+  /* 热线 & 弹层 */
+  .hotline-hero{text-align:center;padding:52px 22px 6px;position:relative}
+  .hl-ico{width:86px;height:86px;border-radius:50%;margin:0 auto;background:var(--grad);display:flex;align-items:center;justify-content:center;box-shadow:0 16px 34px -12px rgba(0,0,0,.28);animation:ring 2.4s ease-in-out infinite}
+  .hl-ico svg{width:40px;height:40px}
+  @keyframes ring{0%,100%{transform:rotate(0)}4%{transform:rotate(-8deg)}8%{transform:rotate(7deg)}12%{transform:rotate(-5deg)}16%{transform:rotate(0)}50%{transform:rotate(0)}}
+  .hotline-hero h2{margin-top:22px;font-size:20px}
+  .hotline-hero .num{margin-top:14px;font-size:26px;font-weight:800;letter-spacing:2px;color:var(--brand-deep)}
+  .hotline-hero .t{font-size:12px;color:var(--ink2);margin-top:12px;line-height:2}
+  .hotline-hero .t b{color:#2f3e4a}
+  .hl-tags{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  .hl-tags span{font-size:11px;color:var(--ink2);background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 14px}
+  .hl-note{margin:28px 26px 0;font-size:11px;color:var(--ink3);line-height:2;border-top:1px dashed #dde4ea;padding-top:14px}
+  .hl-note b{color:#7a8794}
+
+  /* 视频页 */
+  .video-box{position:relative;height:196px;background:linear-gradient(160deg,#28303a,#3a4654);border-radius:18px;margin:0 16px;overflow:hidden;
+     display:flex;align-items:center;justify-content:center;color:#fff}
+  .video-box .vgrid{position:absolute;inset:0;background:
+     repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 34px),
+     repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 34px)}
+  .video-box .center{position:relative;text-align:center;z-index:1}
+  .video-box .play{width:58px;height:58px;margin:0 auto;border-radius:50%;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px);transition:transform .2s}
+  .video-box .play:active{transform:scale(.9)}
+  .video-box .play svg{width:24px;height:24px;margin-left:3px}
+  .video-box .playing .play svg{animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .video-box .vt{position:absolute;left:0;right:0;bottom:10px;font-size:11px;text-align:center;color:rgba(255,255,255,.85);z-index:1}
+  .video-box .tag-demo{position:absolute;top:10px;left:10px;font-size:10px;background:rgba(0,0,0,.4);padding:3px 8px;border-radius:5px;z-index:2}
+  .vid-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px}
+  .vid-col{background:#fff;border-radius:14px;padding:13px}
+  .vid-col .vi{width:34px;height:34px;border-radius:10px;background:var(--tint);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+  .vid-col .vi svg{width:18px;height:18px;stroke:var(--brand-deep)}
+  .vid-col b{font-size:12.5px;display:block}
+  .vid-col p{font-size:10.5px;color:var(--ink3);margin-top:5px;line-height:1.7}
+  .vtime{position:sticky;top:78px;z-index:2;background:var(--tint)}
+  .live{margin-left:4px;font-size:14px;animation:blink 1.2s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+  /* 金额数字条 */
+  .amount-strip{display:flex;background:#fff;border-radius:14px;margin:14px 16px 0;overflow:hidden}
+  .amount-strip>div{flex:1;text-align:center;padding:13px 4px}
+  .amount-strip>div+div{border-left:1px dashed #f2e8db}
+  .amount-strip b{display:block;font-size:18px;color:var(--brand-deep)}
+  .amount-strip span{font-size:10.5px;color:var(--ink3);display:block;margin-top:4px}
+
+  /* ===== 安康可期 首页补充样式 ===== */
+  .min-line{display:block;margin-top:3px;font-size:11px;color:var(--ink3);font-weight:400;line-height:1.7;padding-right:6px}
+  .fnote{display:flex;gap:6px;font-size:10.5px;color:#98a5b0;line-height:1.9;margin:2px 4px 0;align-items:flex-start}
+  .fnote i{flex:none;color:var(--brand);font-style:normal}
+  /* 理赔方案表中，赔付金额用主色高亮 */
+  .kv-price b{color:var(--brand-deep)}
+  .lead-txt .link{cursor:pointer;text-decoration:underline;color:var(--brand-deep)}
+  .svc .sci{background:var(--grad)}
+  .hero-chip{flex:none;font-size:10px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:20px;padding:5px 10px;letter-spacing:.5px;line-height:1;white-space:nowrap}
+
+  /* ===== 申请入组 · 入组条件单选 + 对应材料 ===== */
+  .cond-list{margin:0 16px 6px}
+  .cond-opt{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px;margin-bottom:9px;cursor:pointer;transition:border-color .15s,background .15s}
+  .cond-opt:active{background:#fbfcfd}
+  .cond-opt.sel{border-color:var(--brand);background:var(--tint)}
+  .co-radio{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:2px solid #c6cfd8;display:flex;align-items:center;justify-content:center;transition:border-color .15s}
+  .cond-opt.sel .co-radio{border-color:var(--brand)}
+  .co-radio i{width:9px;height:9px;border-radius:50%;background:var(--grad);transform:scale(0);transition:transform .18s}
+  .cond-opt.sel .co-radio i{transform:scale(1)}
+  .co-tag{flex:none;width:auto;font-size:9.5px;font-weight:800;color:var(--brand-deep);background:var(--grad-soft);border:1px solid #ffe3b8;border-radius:5px;padding:2px 7px;margin-bottom:6px;letter-spacing:.5px}
+  .co-body b{display:block;font-size:12.5px;color:#33414d;line-height:1.5}
+  .co-body span{display:block;font-size:12px;color:var(--ink2);line-height:1.75;margin-top:4px}
+  .co-body i{font-style:normal;font-size:10px;color:var(--ink3);display:block;margin-top:4px}
+  /* 选项 1 选中后展开的 1.1 / 1.2 子选项（二选一） */
+  .sub-cond{display:none;margin:0 0 9px;padding:10px 10px 2px;background:#fdf8ef;border:1px dashed #e3d2b4;border-radius:13px}
+  .sub-cond.show{display:block;animation:fadein .25s ease}
+  .sub-cond .sc-tip{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--ink3);margin:0 2px 8px}
+  .sub-cond .sc-tip svg{width:12px;height:12px;flex:none}
+  .cond-opt.sub{padding:10px 11px;margin-bottom:8px}
+  .cond-opt.sub .co-body b{font-size:12px}
+  .cond-opt.sub .co-body span{font-size:11.5px}
+  .cond-panel{margin:2px 16px 12px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:14px;padding:12px;display:none;animation:fadein .25s ease}
+  .cond-panel.show{display:block}
+  .cm-head{display:flex;align-items:center;gap:9px;padding-bottom:9px;border-bottom:1px dashed #f2e8db}
+  .cm-head .cm-num{flex:none;width:30px;height:30px;border-radius:9px;background:var(--grad);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .cm-head b{font-size:13px;color:#33414d;display:block}
+  .cm-head span{font-size:10px;color:var(--ink3);display:block;margin-top:2px;line-height:1.5}
+  .cm-upload{margin-top:10px;border:1.5px dashed var(--tint-2);background:var(--tint);border-radius:12px;padding:11px 12px;display:flex;align-items:center;gap:10px;cursor:pointer}
+  .cm-upload:active{background:#ddeafd}
+  .cm-upload.done{background:#eefbf2;border-color:#b9e2c6;cursor:pointer}
+  .cm-upic{flex:none;width:36px;height:36px;border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--brand-deep)}
+  .cm-upic svg{width:18px;height:18px}
+  .cm-ut{flex:1;min-width:0}
+  .cm-ut b{display:block;font-size:12px;color:var(--brand-deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cm-ut span{display:block;font-size:10.5px;color:var(--ink3);line-height:1.6;margin-top:2px}
+  .cm-upload.done .cm-ut b{color:#0e9f5e}
+  .cm-upload.done .cm-upic{color:#0e9f5e}
+  .cm-arrow{flex:none;color:#c2ccd4;font-size:14px}
+  .cm-actions{display:flex;gap:8px;margin-top:9px}
+  .cm-actions button{border:none;background:none;cursor:pointer;font-size:11px;color:var(--brand-deep);padding:3px 2px}
+  .cm-actions button.del{color:var(--ink3);margin-left:auto}
+  .btn[disabled],.btn.disabled{opacity:.5;box-shadow:none;pointer-events:none}
+
+  /* ===== 提交成功 · 疾病进展险权益入口（常规功能入口样式） & 疾病进展险权益申请页 ===== */
+  .cell-list{background:#fff;border-radius:16px;margin:0 16px;overflow:hidden;box-shadow:0 1px 0 rgba(20,40,60,.03)}
+  .cell{display:flex;align-items:center;gap:11px;padding:14px;cursor:pointer}
+  .cell:active{background:#fafcfd}
+  .cell + .cell{border-top:1px solid #f1f4f6}
+  .cell-ico{flex:none;width:42px;height:42px;border-radius:13px;background:var(--tint);border:1px solid var(--tint-2);display:flex;align-items:center;justify-content:center;color:var(--brand-deep)}
+  .cell-ico svg{width:20px;height:20px}
+  .cell-main{flex:1;min-width:0}
+  .cell-main b{font-size:13.5px;color:#33414d;display:flex;align-items:center;gap:6px}
+  .cell-main span{font-size:11px;color:var(--ink3);display:block;margin-top:3px;line-height:1.6}
+  .cell-arrow{flex:none;color:#c2ccd4;font-size:16px}
+  .cell-badge{font-size:9.5px;font-weight:700;color:var(--brand-deep);background:var(--tint);border:1px solid var(--tint-2);border-radius:20px;padding:1px 7px;letter-spacing:.3px}
+  .field-note{font-size:10.5px;color:var(--ink3);line-height:1.7;margin:-6px 18px 12px;display:flex;gap:5px}
+  .field-note i{font-style:normal;color:var(--brand)}
+  .ex-note{display:flex;gap:8px;font-size:11.5px;color:#8a6313;background:#fff7e6;border:1px solid #f6e3b9;border-radius:12px;padding:10px 12px;line-height:1.8;margin:0 16px 12px}
+  .ex-note svg{flex:none;width:15px;height:15px;margin-top:2px;color:#e9a23b}
+  .tag{margin-left:6px;font-size:9.5px;font-weight:700;border-radius:20px;padding:2px 8px;letter-spacing:.3px;white-space:nowrap}
+  .tag-req{background:var(--tint);color:var(--brand-deep)}
+  .tag-opt{background:#f2f5f8;color:#8a97a3}
+  .mi-done{display:flex;gap:8px;align-items:center;background:#f3fbf6;border:1px solid #cdeed9;border-radius:11px;padding:9px 11px;margin-top:9px}
+  .mi-done .mui{flex:none;width:26px;height:26px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;color:#0e9f5e}
+  .mi-done .mui svg{width:14px;height:14px}
+  .mi-done .mtx{flex:1;min-width:0}
+  .mi-done .mtx b{display:block;font-size:12px;color:#0e9f5e;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mi-done .mtx span{display:block;font-size:10px;color:var(--ink3);margin-top:2px}
+  .mi-done button{flex:none;border:none;background:none;color:var(--brand-deep);font-size:11px;cursor:pointer;padding:2px}
+  .base-item{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px dashed #f2e8db}
+  .base-item:last-child{border-bottom:none}
+  .base-item .bi-t{flex:1;font-size:12.5px;color:var(--ink2);line-height:1.6}
+  .base-item .bi-b{flex:none;border:1px solid var(--tint-2);background:var(--tint);color:var(--brand-deep);font-size:11px;border-radius:9px;padding:6px 11px;cursor:pointer}
+  .base-item .bi-b.done{background:#e6f7ee;border-color:#b9e2c6;color:#0e9f5e}
+  .hg-row{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:var(--ink2);line-height:1.85;padding:8px 2px;cursor:pointer}
+  .hg-row .cbx{margin-top:3px}
+  .hg-row b{color:#33414d}
+  .hg-row.on{color:#33414d}
+  .hg-row.on .cbx{background:var(--grad);border-color:transparent}
+  .hg-row.on .cbx svg{opacity:1}
+
+  /* ===== 企微客服二维码（演示图形，中心叠加品牌字样） ===== */
+  .qr-sec{padding:14px 0 2px}
+  .qr-sec-h{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:#33414d;margin-bottom:12px}
+  .qr-sec-h .bar{width:4px;height:14px;border-radius:2px;background:var(--grad)}
+  .qr-list{display:flex;gap:14px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+  .qr-item{flex:1 1 110px;max-width:128px;text-align:center}
+  .qr-item b{display:block;font-size:12px;color:#33414d;margin-top:9px}
+  .qr-item p{font-size:10.5px;color:var(--ink3);line-height:1.7;margin-top:4px}
+  .qr-box{position:relative;width:100%;aspect-ratio:1;background:#fff;border:1px solid var(--line);
+     border-radius:12px;padding:7px;box-sizing:border-box;box-shadow:0 2px 8px -4px rgba(30,50,70,.18)}
+  .qr-box svg{display:block;width:100%;height:100%;stroke:none}
+  .qr-tag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+     background:#fff;border-radius:8px;padding:4px 8px;font-size:11.5px;font-weight:800;
+     letter-spacing:1px;line-height:1;box-shadow:0 0 0 3px #fff;white-space:nowrap}
+  .qr-tag.mx{color:#c47a00;border:1.5px solid #ffc04d}
+  .qr-tag.tk{color:#1f6fd0;border:1.5px solid #9cc4f2}
+  .qr-tip{margin-top:14px;font-size:11px;color:var(--ink3);line-height:1.85;background:#faf4e9;border-radius:10px;padding:9px 11px}
+  .qr-tip b{color:var(--brand-deep)}
+
+  /* ===== 我的申请：申请信息卡（入组申请 / 疾病进展险权益申请） ===== */
+  .ma-list{margin:0 16px}
+  .ma-card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;
+     box-shadow:0 4px 14px -8px rgba(30,50,70,.15);border:1px solid #eef2f5}
+  .ma-top{display:flex;align-items:center;gap:10px}
+  .ma-ico{flex:none;width:42px;height:42px;border-radius:13px;background:var(--tint);border:1px solid var(--tint-2);
+     display:flex;align-items:center;justify-content:center;color:var(--brand-deep)}
+  .ma-ico svg{width:20px;height:20px}
+  .ma-t{flex:1;min-width:0}
+  .ma-t b{font-size:14px;color:#2f3e4a;display:block}
+  .ma-t span{font-size:10.5px;color:var(--brand-deep);font-weight:600;display:block;margin-top:2px}
+  .ma-card .kv2{margin-top:8px;font-size:12.5px}
+  .ma-card .kv2 td{padding:8px 0}
+  .ma-card .kv2 td:first-child{width:82px}
+  .ma-card .reason{margin-top:10px}
+  .ma-note{margin-top:10px;padding-top:9px;border-top:1px dashed #f2e8db;
+     font-size:11px;color:var(--ink3);line-height:1.75}
+  /* 各申请卡自带的「联系客服咨询」入口 */
+  .ma-acts{display:flex;gap:8px;margin-top:11px}
+  .ma-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;
+     border:1px solid var(--tint-2);background:var(--tint);color:var(--brand-deep);
+     font-size:12.5px;font-weight:600;font-family:inherit;border-radius:10px;padding:9px 0;cursor:pointer}
+  .ma-btn:active{background:var(--tint-2)}
+  .ma-btn svg{width:14px;height:14px;stroke:var(--brand-deep);fill:none;flex:none}
+
+  /* ===== 商保服务专员：城市 / 专员 / 联系方式 对照表 ===== */
+  .sp-wrap{margin:0 16px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 0 rgba(20,40,60,.03)}
+  .sp-tb{width:100%;border-collapse:collapse;font-size:12.5px}
+  .sp-tb thead th{background:var(--grad-soft);color:var(--brand-deep);font-size:11.5px;font-weight:700;
+     text-align:left;padding:11px 12px;letter-spacing:.5px;border-bottom:1px solid var(--tint-2)}
+  .sp-tb td{padding:11px 12px;border-bottom:1px solid #f4f7f9;color:var(--ink);vertical-align:middle}
+  .sp-tb tbody tr:last-child td{border-bottom:none}
+  .sp-tb .sp-c{font-weight:700;color:#33414d;white-space:nowrap;width:60px}
+  .sp-tb .sp-n{color:var(--ink2);white-space:nowrap;width:82px}
+  .sp-tb .sp-t button{border:none;background:none;padding:0;font-family:inherit;cursor:pointer;
+     color:var(--brand-deep);font-size:12.5px;font-weight:600;text-decoration:underline;white-space:nowrap}
+  .sp-tb .sp-t button:active{opacity:.6}
+  .sp-tb .sp-t svg{width:11px;height:11px;margin-right:3px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div class="note-top">移动端原型预览 · <b>iPhone X 375×812</b> · 交互式演示（点击可操作）</div>
+
+<!-- 演示开关（手机框之外）：时间档影响疾病进展险权益的开放；入组申请状态影响「我的申请」页 -->
+<div class="demo-bar" id="demoBar">
+  <div class="demo-inner">
+    <span class="sl-t">时间档</span>
+    <button class="sl on" data-slot="1" onclick="setSlot('1')">9月18日 - 9月20日</button>
+    <button class="sl" data-slot="2" onclick="setSlot('2')">9月20日后</button>
+    <span class="sl-sep"></span>
+    <span class="sl-t">入组申请状态</span>
+    <button class="sl on" data-apply="none" onclick="setApplyState('none')">未申请</button>
+    <button class="sl" data-apply="pending" onclick="setApplyState('pending')">待审核</button>
+    <button class="sl" data-apply="pass" onclick="setApplyState('pass')">审核通过</button>
+    <button class="sl" data-apply="reject" onclick="setApplyState('reject')">审核驳回</button>
+  </div>
+</div>
+
+<div class="stage-phone">
+<div class="device" id="device" data-project="ankang">
+  <div class="sb">
+    <span class="time" id="sbTime">9:41</span>
+    <span>
+      <svg viewBox="0 0 32 12"><path d="M2 9V4.5A1.5 1.5 0 0 1 3.5 3h17A1.5 1.5 0 0 1 22 4.5V9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" fill="#1f2733" opacity=".9"/><rect x="22.6" y="5" width="3" height="3" rx="1" fill="#1f2733"/><rect x="1.5" y="3" width="5" height="3.4" rx="1" fill="#1f2733" opacity=".9"/></svg>
+      <svg class="sig" viewBox="0 0 14 12"><path d="M2 8.5c1.8-1.2 3-1.8 4.5-.8M2 10.5c2.4-1.6 4-2 5.6-.6" stroke="#1f2733" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M6 7.2c2.1-2.6 3.2-4.4 4.8-4.4 1.7 0 2 1.8 2.5 2.9.4.9 1.5 1.2 2.7 1.3" stroke="#1f2733" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>
+    </span>
+  </div>
+  <div id="pages">
+
+  <!-- ============ SVG 图标库 ============ -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 6.8" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.3C1.4 7.6 3.5 4.5 6.7 4.5c2 0 3.8 1.2 4.7 3 .9-1.8 2.7-3 4.7-3 3.2 0 5.3 3.1 4 6.7-1.8 4.7-9.3 9.3-9.3 9.3z" fill="none" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-heart-f" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.3C1.4 7.6 3.5 4.5 6.7 4.5c2 0 3.8 1.2 4.7 3 .9-1.8 2.7-3 4.7-3 3.2 0 5.3 3.1 4 6.7-1.8 4.7-9.3 9.3-9.3 9.3z" fill="currentColor"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M8 9l4-4 4 4M5 20h14" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.4" fill="none" stroke-width="1.7"/></symbol>
+      <symbol id="i-id" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke-width="1.7"/><circle cx="8.5" cy="11" r="2" fill="none" stroke-width="1.6"/><path d="M6 16c.6-1.3 1.5-2 2.5-2s1.9.7 2.5 2M14 9h4.5M14 12.5h3" fill="none" stroke-width="1.6" stroke-linecap="round"/></symbol>
+      <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3.5h7L19 8.5V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20V5a1.5 1.5 0 0 1 1-1.5z" fill="none" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3.5V8.8H19M9.5 13h5.5M9.5 16.5h5.5" fill="none" stroke-width="1.6" stroke-linecap="round"/></symbol>
+      <symbol id="i-med" viewBox="0 0 24 24"><path d="M10 4h4v4h4v4h-4v4h-4v-4H6V8h4V4z" fill="none" stroke-width="1.6" stroke-linejoin="round"/><path d="M4.5 17.5l15-12" fill="none" stroke-width="1.6" stroke-linecap="round"/></symbol>
+      <symbol id="i-echo" viewBox="0 0 24 24"><path d="M3 12h3l2-6 3 13 2.5-9 1.5 4h4" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-money" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5" fill="none" stroke-width="1.7"/><circle cx="12" cy="12" r="2.6" fill="none" stroke-width="1.6"/><path d="M6 9.5v.01M18 14.5v.01" stroke-width="2.2" stroke-linecap="round"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l1.5 4.5L8 10c1.5 2.8 3.2 4.5 6 6l1.5-2.5L20 15v4a1.5 1.5 0 0 1-1.5 1.5C9.5 20.5 3.5 14.5 3.5 5.5A1.5 1.5 0 0 1 5 4z" fill="none" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+      <symbol id="i-clip" viewBox="0 0 24 24"><path d="M9 4.5H7.5A2.5 2.5 0 0 0 5 7v11.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V7a2.5 2.5 0 0 0-2.5-2.5H15" fill="none" stroke-width="1.7"/><path d="M9 4.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 4.5V6H9V4.5z" fill="none" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12h6M9 15.5h6" stroke-width="1.6" stroke-linecap="round"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 7.9-7.5 9.5-4.3-1.6-7.5-4.9-7.5-9.5V6L12 3z" fill="none" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.8 12l2.2 2.2 4.2-4.4" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke-width="1.7"/><path d="M5 20c1.2-3.4 3.9-5 7-5s5.8 1.6 7 5" fill="none" stroke-width="1.7" stroke-linecap="round"/></symbol>
+      <symbol id="i-child" viewBox="0 0 24 24"><path d="M12 3a2.6 2.6 0 1 1 0 5.2A2.6 2.6 0 0 1 12 3z" fill="none" stroke-width="1.7"/><path d="M12 8.5V13M6.5 21l1.5-6M17.5 21L16 15M12 13l-2 3.5M12 13l2 3.5" fill="none" stroke-width="1.7" stroke-linecap="round"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke-width="1.7"/><path d="M12 7.5V12l3 2.5" fill="none" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4L21 20H3L12 4z" fill="none" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.2v.1" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke-width="1.7"/><circle cx="12" cy="12" r="3" fill="none" stroke-width="1.6"/></symbol>
+      <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M7 12h10" fill="none" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-video" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2.5" fill="none" stroke-width="1.7"/><path d="M15.5 10l6-3v10l-6-3" fill="none" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11A8 8 0 1 0 18.6 16M20 5v6h-6" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-suc" viewBox="0 0 24 24"><path d="M12 2.5c2.4 4.7 5 7.3 9.5 9.5-4.5 2.2-7.1 4.8-9.5 9.5-2.4-4.7-5-7.3-9.5-9.5C7 9.8 9.6 7.2 12 2.5z" fill="currentColor"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke-width="1.7"/><path d="M12 11v5M12 8v.1" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z" fill="none" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- ============================================================
+       ① 首页（项目介绍 + 功能入口）—— 默认落地页
+       （新项目无“选择手术”步骤，直接进入项目介绍）
+  ============================================================ -->
+  <div class="page active" id="page-home">
+    <div class="hero">
+      <div class="hh">
+        <div class="logo-box" title="项目LOGO待定 · 示意图"><svg class="logo-ic" viewBox="0 0 24 24" aria-label="项目LOGO（示意图）" style="stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="3.6" width="18" height="16.8" rx="4.2" opacity=".55"/><circle cx="9.4" cy="9.2" r="1.6"/><path d="M4.8 16.9l3.8-3.9 2.7 2.5 3.7-3.7 4 3.9"/></svg></div>
+        <div style="flex:1;min-width:0">
+          <h1 id="homeBrand">安康可期</h1>
+          <div class="hsub" id="homeSub">血液系统肿瘤患者用药保障权益项目</div>
+        </div>
+        <span class="hero-chip">团险 · 患者用药权益</span>
+      </div>
+    </div>
+
+    <div class="entry-panel">
+      <div class="entry-grid" id="entryGrid">
+        <!-- 我的订单：暂未开放，点击提示需先完成入组 -->
+        <div class="entry" onclick="toast('请先完成入组')">
+          <div class="ei"><svg><use href="#i-clip"/></svg></div>
+          <b>我的订单</b>
+        </div>
+        <!-- 我的申请：入组申请状态（未申请 / 待审核 / 审核通过 / 审核驳回）
+             未申请时提示并直接引导去申请入组 -->
+        <div class="entry" onclick="openMyApply()">
+          <div class="ei"><svg><use href="#i-doc"/></svg></div>
+          <b>我的申请</b>
+        </div>
+        <!-- 入组条件 1.1 且已提交入组：常驻「疾病进展险权益」入口
+             （9/20 前点击提示尚未开放；9/20 后可进入申请） -->
+        <div class="entry" id="entryExtra" style="display:none" onclick="openExtraEntry()">
+          <div class="ei"><svg><use href="#i-shield"/></svg></div>
+          <b>疾病进展险权益</b>
+          <span class="entry-done" id="entryExtraTag"></span>
+        </div>
+        <!-- 固定入口：商保服务专员（按城市查询对接专员及联系方式） -->
+        <div class="entry" onclick="go('page-specialist')">
+          <div class="ei"><svg><use href="#i-user"/></svg></div>
+          <b>商保服务专员</b>
+        </div>
+        <div class="entry" onclick="openHotline()">
+          <div class="ei"><svg><use href="#i-phone"/></svg></div>
+          <b>客服咨询</b>
+        </div>
+      </div>
+    </div>
+
+    <!-- 项目介绍正文（依据《安康可期 项目规则文案 & UI界面文案 V1.1》改写） -->
+    <div class="brief-banner">
+      <div class="bb">
+        <h3>安康可期 · 患者用药权益保障</h3>
+        <p>0 元保费加入 ｜ 用药理赔 / 药房直付 灵活选择<br>为血液系统肿瘤患者切实减轻用药负担</p>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:10px"><span class="bar"></span>项目介绍</div>
+    <div class="card">
+      <p class="lead-txt">为更好惠及患者，减轻<b>血液系统肿瘤患者</b>经济负担，镁信健康现推出“<b class="btk">安康可期</b>”患者权益项目，为患者提供<b>用药保障权益</b>，切实减轻患者用药压力。</p>
+      <p class="lead-txt" style="margin-top:10px">患者提交本人相关信息及资料即视为自愿同意参加由<b>镁信健康作为投保人</b>的费用补偿型团体医疗保险（简称“团险”），该团险的保险费用由镁信健康承担，<b>患者无需支付额外费用</b>。经平台核对通过，且患者成功投保后，在项目保障期间，根据实际情况，申请以下权益。</p>
+      <div class="rights">
+        <div class="rt"><span class="rn">一</span><b>权益一：药品福利权益</b></div>
+        <div class="rt"><span class="rn">二</span><b>权益二：疾病进展保险</b></div>
+      </div>
+      <p class="lead-txt" style="margin-top:10px">权益二仅适用于<b>新确诊</b>的慢性淋巴细胞白血病（CLL）或小淋巴细胞淋巴瘤（SLL）患者，权益规则详见项目入组条件和理赔方案。</p>
+    </div>
+
+    <div class="section-title"><span class="bar"></span>项目入组条件</div>
+    <div class="card">
+      <div class="sub-h" style="margin:2px 0 6px"><span class="sbar"></span>适用于权益一</div>
+      <div class="cond-row" style="border-bottom:none;padding-bottom:6px"><span class="cd b">✔</span><div>被诊断为如下适应症的<b>中国大陆成年（年龄 ≥ 18 周岁）患者</b></div></div>
+      <div class="cond-row"><span class="cd">1</span><div>成人<b>慢性淋巴细胞白血病（CLL）</b> / 成人<b>小淋巴细胞淋巴瘤（SLL）</b></div></div>
+      <div class="cond-row"><span class="cd">2</span><div>既往<b>至少接受过一种治疗</b>的成人<b>套细胞淋巴瘤（MCL）</b></div></div>
+    </div>
+    <div class="card">
+      <div class="sub-h" style="margin:2px 0 6px"><span class="sbar"></span>适用于权益二</div>
+      <div class="cond-row"><span class="cd">1</span><div><b>疾病诊断：</b>经血液科医生临床诊断，符合慢性淋巴细胞白血病（CLL）或小淋巴细胞淋巴瘤（SLL）诊断标准，并附有<b>流式细胞检测报告</b>作为诊断依据</div></div>
+      <div class="cond-row"><span class="cd">2</span><div><b>治疗线数：</b>既往<b>未接受过任何针对 CLL/SLL 的系统性抗肿瘤治疗</b>（包括但不限于化疗、靶向治疗、免疫治疗及其他 BTK 抑制剂治疗）</div></div>
+      <div class="cond-row"><span class="cd">3</span><div><b>首次用药：</b>所提交的项目指定药品（阿可替尼）处方为该患者<b>针对 CLL/SLL 的首次 BTKi 治疗</b></div></div>
+    </div>
+
+    <div class="section-title"><span class="bar"></span>理赔方案</div>
+
+    <div class="sub-h" style="margin:2px 18px 2px"><span class="sbar"></span>权益一的理赔方案</div>
+    <div class="card">
+      <div class="case-hl" style="margin:2px 0 10px"><svg><use href="#i-shield"/></svg><span>至多享受 <b>13 盒</b>项目指定药品（<b>阿可替尼</b>）对应药品福利权益</span></div>
+      <div class="cond-row"><span class="cd">1</span><div>第 <b>1 ~ 2 盒</b>：每盒赔付 <b class="kv-price">900 元</b></div></div>
+      <div class="cond-row"><span class="cd">2</span><div>第 <b>3 ~ 6 盒</b>：每盒赔付 <b class="kv-price">200 元</b><div class="min-line">每 2 盒可申请 1 次理赔</div></div></div>
+      <div class="cond-row"><span class="cd">3</span><div>第 <b>7 ~ 10 盒</b>：每盒赔付 <b class="kv-price">300 元</b><div class="min-line">每 2 盒可申请 1 次理赔</div></div></div>
+      <div class="cond-row"><span class="cd">4</span><div>第 <b>11 ~ 13 盒</b>：每盒赔付 <b class="kv-price">300 元</b><div class="min-line">每 3 盒可申请 1 次理赔</div></div></div>
+    </div>
+    <div class="tip" style="margin:0 16px 12px"><svg><use href="#i-shield"/></svg><span>每位患者成功入组后的<b>保障期内（为期一年）</b>至多赔付 <b>13 盒</b>项目指定药品（<b>阿可替尼</b>）对应权益；每笔理赔金额不超过患者<b>自付金额</b>。</span></div>
+
+    <div class="sub-h" style="margin:2px 18px 2px"><span class="sbar"></span>权益二的理赔方案</div>
+    <div class="card">
+      <div class="case-hl" style="margin:2px 0 10px"><svg><use href="#i-shield"/></svg><span>每盒 <b>1000 元</b>进行保险给付，至多 <b>13 盒</b></span></div>
+      <p class="lead-txt" style="font-size:12.5px">患者入组后保险等待期外至保险保障期内（为期一年）出现慢性淋巴细胞白血病（CLL）/ 小淋巴细胞淋巴瘤（SLL）疾病进展，疾病进展前所购的项目指定药品（阿可替尼）按照每盒 1000 元进行保险给付，保险保障期内（为期一年）购药最高不超过 13 盒。</p>
+    </div>
+    <div class="tip" style="margin:0 16px 12px"><svg><use href="#i-info"/></svg><span>患者入组后等待期（以保司约定为准）；出现 CLL/SLL 疾病进展的时间，以保险公司确认的<b>首次疾病进展诊断时间</b>为准。患者须在<b>首次购药之日起 30 天内（含第 30 天）</b>完成该项目权益申请；首次购药日以<b>发票日期</b>为准。</span></div>
+
+    <div class="section-title"><span class="bar"></span>项目时间</div>
+    <div class="card">
+      <table class="kv">
+        <tr><td>项目开启</td><td class="kval">2026 年 09 月 18 日 00:00:00</td></tr>
+        <tr><td>项目结束</td><td class="kval">以项目组通知为准</td></tr>
+      </table>
+    </div>
+
+    <div class="section-title"><span class="bar"></span>参与流程 · 第一步 入组申请</div>
+    <div class="card">
+      <div class="rel-list">
+        <div class="rl"><span class="n">1</span>微信扫描项目二维码，关注《一码直付》公众号；</div>
+        <div class="rl"><span class="n">2</span>点击跳转链接，进入项目首页；</div>
+        <div class="rl"><span class="n">3</span>上传相应材料并签署协议，提交入组申请。</div>
+      </div>
+      <div class="tip" style="margin-top:12px"><svg><use href="#i-clock"/></svg><span>平台将在 <b>1 个工作日</b>内完成入组申请核对；患者完成投保即视为成功加入本项目（以平台消息通知为准）。</span></div>
+    </div>
+
+    <div class="sub-h" style="margin:2px 18px 2px"><span class="sbar"></span>入组申请材料（适用于权益一）</div>
+    <div class="card">
+      <div class="material-item">
+        <div class="mn"><span class="no">1</span><div class="mbody">患者本人<b>真实有效身份证件正反面清晰照片</b></div></div>
+      </div>
+      <div class="material-item">
+        <div class="mn"><span class="no">2</span><div class="mbody">正规医疗机构开具的<b>诊断证明 + 门诊病历 / 出院记录</b></div></div>
+        <div class="ms">
+          <div><i>＊</i><span>上述材料需体现患者的姓名、诊断结果、诊断日期、医院名称、医生签名或盖章</span></div>
+          <div><i>＊</i><span>成人套细胞淋巴瘤（MCL）患者，上述材料中需体现既往系统性抗肿瘤治疗史</span></div>
+        </div>
+      </div>
+      <div class="material-item">
+        <div class="mn"><span class="no">3</span><div class="mbody">正规医疗机构开具的<b>项目指定药品的处方</b></div></div>
+        <div class="ms">
+          <div><i>＊</i><span>需体现患者本人姓名</span></div>
+          <div><i>＊</i><span>需体现处方开具日期（不早于入组时间）</span></div>
+          <div><i>＊</i><span>需体现药品名称、数量及规格</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-h" style="margin:2px 18px 2px"><span class="sbar"></span>入组申请材料（适用于权益二）</div>
+    <div class="card">
+      <div class="material-item">
+        <div class="mn"><span class="no">1</span><div class="mbody">患者本人<b>真实有效身份证件正反面清晰照片</b></div></div>
+      </div>
+      <div class="material-item">
+        <div class="mn"><span class="no">2</span><div class="mbody">正规医疗机构开具的<b>诊断证明 + 出院记录</b></div></div>
+        <div class="ms">
+          <div><i>＊</i><span>上述材料需体现患者的姓名、诊断结果、诊断日期、医院名称、医生签名或盖章</span></div>
+          <div><i>＊</i><span>上述材料需体现患者既往未使用过任何系统性抗血液肿瘤治疗史</span></div>
+        </div>
+      </div>
+      <div class="material-item">
+        <div class="mn"><span class="no">3</span><div class="mbody">正规医疗机构开具的<b>项目指定药品的处方</b></div></div>
+        <div class="ms">
+          <div><i>＊</i><span>需体现患者本人姓名</span></div>
+          <div><i>＊</i><span>需体现处方开具日期（不早于申请入组前的一个月内）</span></div>
+          <div><i>＊</i><span>需体现药品名称、数量及规格</span></div>
+        </div>
+      </div>
+      <div class="material-item">
+        <div class="mn"><span class="no">4</span><div class="mbody">患者本人的<b>购药发票</b><span class="tag tag-opt">非必传</span></div></div>
+        <div class="ms">
+          <div><i>＊</i><span>发票内容需体现药品名称、购药数量及价格</span></div>
+          <div><i>＊</i><span>发票日期不早于申请入组前的一个月内；且在处方有效期内</span></div>
+        </div>
+      </div>
+      <div class="material-item">
+        <div class="mn"><span class="no">5</span><div class="mbody"><b>实验室检查报告</b><span class="tag tag-opt">非必传</span></div></div>
+        <div class="ms">
+          <div><i>＊</i><span>血常规、外周血涂片报告、流式细胞免疫分型报告、骨髓穿刺病理报告、细胞遗传学（FISH）报告、基因检测报告等</span></div>
+          <div><i>＊</i><span>若出院记录中包含如上信息，则无需上传；若不包含如上信息，请补充上传对应检查报告</span></div>
+        </div>
+      </div>
+      <div class="material-item">
+        <div class="mn"><span class="no">6</span><div class="mbody"><b>影像学检查报告</b><span class="tag tag-opt">非必传</span></div></div>
+        <div class="ms">
+          <div><i>＊</i><span>PET-CT / B超 / CT 等影像学检查报告</span></div>
+          <div><i>＊</i><span>若出院记录中包含如上信息，则无需上传；若不包含如上信息，请补充上传对应检查报告</span></div>
+        </div>
+      </div>
+      <div class="fnote" style="margin-top:10px"><i>＊</i><span>镁信健康将对患者提交的投保材料严格保密，以上患者所提供的所有的信息、材料仅供本项目使用。</span></div>
+      <div class="fnote"><i>＊</i><span>患者完成投保即视为成功加入本项目（以平台消息通知为准）。</span></div>
+      <div class="fnote"><i>＊</i><span>平台将在一个工作日内完成入组申请核对。</span></div>
+    </div>
+
+    <div class="section-title"><span class="bar"></span>参与流程 · 第二步 申请理赔</div>
+    <div class="card">
+      <div class="sub-h" style="margin:2px 0 6px"><span class="sbar"></span>权益一（药品福利权益）理赔流程</div>
+      <div class="rel-list" style="margin-top:2px">
+        <div class="rl"><span class="n">1</span>入组通过后进入项目首页，点击“<b>药品福利权益理赔</b>”；</div>
+        <div class="rl"><span class="n">2</span>选择权益理赔方式，上传申请材料。</div>
+      </div>
+    </div>
+
+    <div class="sub-h" style="margin:2px 18px 2px"><span class="sbar"></span>购药后理赔</div>
+    <div class="card">
+      <p class="lead-txt" style="font-size:12px;color:var(--ink3);margin-bottom:2px">申请材料</p>
+      <div class="material-item" style="border-bottom:none;padding:6px 2px">
+        <div class="mn"><span class="no">1</span><div class="mbody">本人<b>银行卡</b></div></div>
+        <div class="ms"><div><i>＊</i><span>需体现卡号</span></div></div>
+      </div>
+      <div class="material-item" style="border-bottom:none;padding:6px 2px">
+        <div class="mn"><span class="no">2</span><div class="mbody">正规医疗机构开具的<b>项目指定药品的处方</b></div></div>
+        <div class="ms">
+          <div><i>＊</i><span>需体现患者本人姓名</span></div>
+          <div><i>＊</i><span>需体现处方开具日期（不早于入组时间）</span></div>
+          <div><i>＊</i><span>需体现药品名称、数量及规格</span></div>
+        </div>
+      </div>
+      <div class="material-item" style="padding:6px 2px">
+        <div class="mn"><span class="no">3</span><div class="mbody">患者本人的<b>购药发票（对应处方）</b></div></div>
+        <div class="ms">
+          <div><i>＊</i><span>发票内容需体现药品名称、购药数量及价格</span></div>
+          <div><i>＊</i><span>如为纸质发票，需在发票空白处用不可擦拭笔手写“已在安康可期项目申请理赔”</span></div>
+          <div><i>＊</i><span>发票日期需在入组项目当日或之后，且在处方有效期内</span></div>
+        </div>
+      </div>
+      <div class="fnote" style="margin-top:10px"><i>＊</i><span>平台将在 <b>3 个工作日</b>内核对完毕。</span></div>
+      <div class="fnote"><i>＊</i><span>保险公司将在 <b>5 个工作日</b>内打款至患者本人上传的银行账户（具体以银行卡到账时间为准）。</span></div>
+    </div>
+
+    <div class="sub-h" style="margin:2px 18px 2px"><span class="sbar"></span>药房直付</div>
+    <div class="card">
+      <div class="rel-list" style="margin-top:2px">
+        <div class="rl"><span class="n">1</span>预约您所需要购药的药房；</div>
+        <div class="rl"><span class="n">2</span>上传<b>项目指定药品的处方</b>（需体现患者本人姓名、处方开具日期不早于入组时间、药品名称数量及规格）；</div>
+        <div class="rl"><span class="n">3</span>核对通过后，患者前往预约购药的药房完成购药，<b>以理赔后的价格直接购药</b>。</div>
+      </div>
+      <div class="fnote" style="margin-top:10px"><i>＊</i><span>预约购药仅限已合作药房。</span></div>
+      <div class="fnote"><i>＊</i><span>平台将在 <b>1 个工作日</b>内完成药房直付申请核对。</span></div>
+    </div>
+
+    <div class="sub-h" style="margin:2px 18px 2px"><span class="sbar"></span>权益二（疾病进展保险）理赔流程</div>
+    <div class="card">
+      <div class="rel-list" style="margin-top:2px">
+        <div class="rl"><span class="n">1</span>入组通过后进入项目首页，点击“<b>疾病进展险权益理赔</b>”；</div>
+        <div class="rl"><span class="n">2</span>上传申请材料。</div>
+      </div>
+    </div>
+
+    <div class="sub-h" style="margin:2px 18px 2px"><span class="sbar"></span>申请材料</div>
+    <div class="card">
+      <div class="material-item" style="border-bottom:none;padding:6px 2px">
+        <div class="mn"><span class="no">1</span><div class="mbody">正规医疗机构开具的<b>诊断证明 / 出院记录</b></div></div>
+        <div class="ms"><div><i>＊</i><span>上述材料需体现疾病进展、治疗经历以及排除治疗过程中是否发生非医嘱停药等行为</span></div></div>
+      </div>
+      <div class="material-item" style="border-bottom:none;padding:6px 2px">
+        <div class="mn"><span class="no">2</span><div class="mbody"><b>实验室检查报告</b></div></div>
+        <div class="ms"><div><i>＊</i><span>血常规、外周血涂片报告、流式细胞免疫分型报告、骨髓穿刺病理报告等</span></div></div>
+      </div>
+      <div class="material-item" style="padding:6px 2px">
+        <div class="mn"><span class="no">3</span><div class="mbody"><b>影像学检查报告</b></div></div>
+        <div class="ms"><div><i>＊</i><span>PET-CT / B超 / CT 等</span></div></div>
+      </div>
+    </div>
+
+    <div class="section-title"><span class="bar"></span>常见问题</div>
+    <div class="card">
+      <p class="lead-txt" style="font-size:12px;color:var(--ink3);margin-bottom:2px">我们在乎您的体验，您可能想要了解：</p>
+      <div class="faq"><div class="q"><i>Q</i>药房直付和购药后理赔可以同时申请吗？</div>
+        <div class="a">两种权益<b>任选其一，不可同时参加</b>。</div></div>
+      <div class="faq"><div class="q"><i>Q</i>申请理赔的发票有日期要求吗？</div>
+        <div class="a">发票日期需在您<b>成功入组本项目当日或之后</b>。</div></div>
+      <div class="faq"><div class="q"><i>Q</i>入组或理赔申请材料，全部都需要是患者本人的吗？</div>
+        <div class="a">是的，本项目要求所有材料，都需要体现<b>患者本人的姓名</b>。</div></div>
+      <div class="faq"><div class="q"><i>Q</i>注册的时候可以用他人的微信和手机号吗？</div>
+        <div class="a">注册时须使用<b>患者本人的微信和手机号码</b>，协议签署也须由患者本人操作，以免影响后期使用。</div></div>
+      <div class="faq"><div class="q"><i>Q</i>港澳台患者可以申请入组吗？</div>
+        <div class="a">不可以，本项目仅限持有<b>大陆居民身份证的中国大陆患者</b>参加。</div></div>
+    </div>
+
+    <div class="section-title"><span class="bar"></span>服务支持</div>
+    <div class="card">
+      <div class="svc">
+        <div class="sci"><svg><use href="#i-phone"/></svg></div>
+        <div style="flex:1">
+          <b style="font-size:16px">商保服务专员 · 企业微信客服</b>
+          <p>服务时间：工作日 9:00-21:00（以项目方实际公示为准）</p>
+        </div>
+      </div>
+      <button class="hot-call" onclick="openHotline()">客服咨询（演示）</button>
+      <div class="fnote" style="margin-top:12px"><i>＊</i><span>本服务仅提供本项目入组、理赔与用药保障申请的操作咨询；不提供涉及疾病诊疗的专业意见，如需了解疾病或用药信息，请联系专业医生。</span></div>
+    </div>
+
+    <div class="homefoot" id="homeFoot">安康可期 · 血液系统肿瘤患者用药保障权益项目<br>本页面为产品原型演示 · 内容仅供参考</div>
+  </div>
+
+  <!-- ============================================================
+       ④ 申请入组（表单）
+  ============================================================ -->
+  <div class="page" id="page-enroll">
+    <div class="navbar">
+      <button class="back" onclick="go('page-home')"><svg><use href="#i-back"/></svg></button>
+      <h1 id="enrollTitle">安康可期</h1>
+      <span class="navskip"></span>
+    </div>
+
+    <!-- ① 身份证上传：置顶 · 并排 · 精简 -->
+    <div class="idcard-panel">
+      <div class="idcp-top">
+        <b>上传身份证（正反面）</b>
+        <button class="smp" onclick="openSample()">查看样张</button>
+      </div>
+      <p class="idcp-tip">＊ 18 周岁及以上大陆居民，证件在有效期内，正反面清晰、完整、无遮挡</p>
+      <div class="idcell-grid">
+        <div class="idcell" id="cell_front" onclick="pickId('front')">
+          <div class="ic-head">人像面（正面）<span class="ocr-mini">OCR</span></div>
+          <div class="ic-body" id="icbody_front"><svg><use href="#i-cam"/></svg>上传正面照片</div>
+          <div class="ic-foot">
+            <button class="ic-sample" onclick="event.stopPropagation();openSample()">查看样张</button>
+            <button class="ic-demo" onclick="event.stopPropagation();simUpload('id_front')">演示填充</button>
+          </div>
+        </div>
+        <div class="idcell" id="cell_back" onclick="pickId('back')">
+          <div class="ic-head">国徽面（反面）</div>
+          <div class="ic-body" id="icbody_back"><svg><use href="#i-cam"/></svg>上传反面照片</div>
+          <div class="ic-foot">
+            <button class="ic-sample" onclick="event.stopPropagation();openSample()">查看样张</button>
+            <button class="ic-demo" onclick="event.stopPropagation();simUpload('id_back')">演示填充</button>
+          </div>
+        </div>
+      </div>
+      <div class="idcp-remind"><svg><use href="#i-alert"/></svg>人像面上传成功后，将自动识别并回填到下方患者信息中（演示：点「演示填充」）</div>
+    </div>
+
+    <!-- ② 患者信息 -->
+    <div class="group-head">
+      <div class="gh-ico"><svg><use href="#i-user"/></svg></div>患者信息
+      <span class="num">带 <i style="color:var(--danger)">*</i> 为必填</span>
+    </div>
+
+    <div class="field"><span class="lb">患者姓名<i class="required">*</i></span><input id="f_name" placeholder="请输入患者真实姓名"></div>
+    <div class="field" id="f_idcard"><span class="lb">身份证号<i class="required">*</i></span>
+      <input id="f_idno" placeholder="上传人像面后自动识别" style="text-align:left">
+      <span class="chk" id="ocrTag" style="display:none;color:var(--ok);font-size:11px">✓ 已识别</span>
+    </div>
+    <div class="field"><span class="lb">证件有效期</span><input id="f_valid" placeholder="如：长期 / 2026-09-08"></div>
+    <div class="field"><span class="lb">联系方式<i class="required">*</i></span><input id="f_mobile" type="tel" maxlength="11" value="13800138000"></div>
+    <p class="field-note"><i>＊</i><span>已通过微信授权获取手机号并默认回显，如非患者本人手机号可直接修改。</span></p>
+    <div class="field"><span class="lb">职业<i class="required">*</i></span>
+      <select id="f_job"><option value="">请选择</option><option>企业单位职员（内勤）</option><option>一般内勤人员</option><option>普通摊商</option><option>农民</option><option>营业员</option><option>军人</option><option>无业人员</option><option>离退休人员</option><option>学生</option><option>儿童</option></select>
+    </div>
+    <div class="field"><span class="lb">有无医保<i class="required">*</i></span>
+      <select id="f_ins"><option value="">请选择</option><option>有医保</option><option>无医保</option></select>
+    </div>
+
+    <!-- 关联信息（可选） -->
+    <div class="field rela-row">
+      <span class="lb">关联信息<span class="opt">（可选）</span></span>
+      <label class="switch on" id="relSwitch" onclick="toggleRel()"><span class="sw"></span></label>
+    </div>
+    <div id="relFields" style="display:block">
+      <div class="rel-tip"><svg><use href="#i-info"/></svg>开启后，可填写与本次申请相关的代办/联系人等信息；关闭则无需填写</div>
+      <div class="field"><span class="lb">与患者关系</span>
+        <select id="f_relRel"><option value="">请选择</option><option>父母</option><option>配偶</option><option>子女</option><option>其他</option></select>
+      </div>
+      <div class="field"><span class="lb">姓名</span><input id="f_relName" placeholder="请输入真实姓名"></div>
+      <div class="field"><span class="lb">身份证号</span><input id="f_relId" placeholder="请输入身份证号"></div>
+      <div class="field"><span class="lb">联系电话</span><input id="f_relMobile" type="tel" maxlength="11" placeholder="请输入手机号"></div>
+      <div class="field"><span class="lb">职业</span>
+        <select id="f_relJob"><option value="">请选择</option><option>企业单位职员（内勤）</option><option>一般内勤人员</option><option>普通摊商</option><option>农民</option><option>营业员</option><option>军人</option><option>无业人员</option><option>离退休人员</option><option>学生</option><option>儿童</option></select>
+      </div>
+      <div class="field"><span class="lb">有无医保</span>
+        <select id="f_relIns"><option value="">请选择</option><option>有医保</option><option>无医保</option></select>
+      </div>
+    </div>
+
+    <!-- ③ 入组条件选择：单选 + 条件对应材料（原型占位） -->
+    <div class="group-head">
+      <div class="gh-ico"><svg><use href="#i-check"/></svg></div>入组条件
+      <span class="num">请选择您符合的一项</span>
+    </div>
+    <div class="cond-list">
+      <label class="cond-opt" id="condOpt1" onclick="selectCond('1')">
+        <span class="co-radio"><i></i></span>
+        <span class="co-body">
+          <b>选项 1</b>
+          <span>成人慢性淋巴细胞白血病（CLL） / 成人小淋巴细胞淋巴瘤（SLL）</span>
+          <i>入组条件 1</i>
+        </span>
+      </label>
+      <!-- 选项 1 选中后展开：1.1 / 1.2 二选一 -->
+      <div class="sub-cond" id="condSub">
+        <div class="sc-tip"><svg><use href="#i-info"/></svg>请选择您属于以下哪种情况（二选一）</div>
+        <label class="cond-opt sub" id="condOpt11" onclick="selectCond('1.1')">
+          <span class="co-radio"><i></i></span>
+          <span class="co-body">
+            <b>1.1 新确诊患者</b>
+            <span>既往从未接受过抗血液系统肿瘤治疗</span>
+          </span>
+        </label>
+        <label class="cond-opt sub" id="condOpt12" onclick="selectCond('1.2')">
+          <span class="co-radio"><i></i></span>
+          <span class="co-body">
+            <b>1.2 既往已接受过抗血液系统肿瘤治疗</b>
+          </span>
+        </label>
+      </div>
+      <label class="cond-opt" id="condOpt2" onclick="selectCond('2')">
+        <span class="co-radio"><i></i></span>
+        <span class="co-body">
+          <b>选项 2</b>
+          <span>既往至少接受过一种治疗的成人套细胞淋巴瘤（MCL）</span>
+          <i>入组条件 2</i>
+        </span>
+      </label>
+    </div>
+
+    <!-- 说明：1.1 / 1.2 均属原「选项 1（CLL / SLL）」；1.1 沿用原选项 1 逻辑，1.2 沿用原选项 2 逻辑 -->
+
+    <!-- ④ 证明材料：单处多图上传 -->
+    <div class="group-head">
+      <div class="gh-ico"><svg><use href="#i-doc"/></svg></div>证明材料
+    </div>
+    <div class="doccard">
+      <p class="doc-tip">请上传<b>诊断证明、门诊病历 / 出院记录、项目指定药品处方</b>等入组材料，可一次上传多张：</p>
+      <div class="docgrid" id="docGrid"></div>
+      <div style="display:flex;gap:8px">
+        <button class="doc-addbtn" style="flex:2" onclick="addDocByPicker()">＋ 拍照 / 相册上传</button>
+        <button class="doc-addbtn" style="flex:1;background:#fff" onclick="addDocDemo()">演示补齐</button>
+      </div>
+    </div>
+
+    <div class="submit-bar">
+      <div class="sb-line" id="enrollSbLine"><span>对外演示：信息填写后可随时点击「下一步」</span></div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ghost" style="flex:1;width:auto;min-width:0" onclick="go('page-home')">返回首页</button>
+        <button class="btn btn-primary" id="enrollNextBtn" style="flex:2;width:auto;min-width:0" onclick="nextStep()">下一步</button>
+      </div>
+      <p class="mini" id="enrollSbMini">点击「下一步」将进入投保流程，并阅读、签署相关协议。</p>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       ⑤ 确认投保信息（预览）
+  ============================================================ -->
+  <div class="page" id="page-confirm">
+    <div class="navbar" style="background:var(--tint)">
+      <button class="back" onclick="go('page-enroll')"><svg><use href="#i-back"/></svg></button>
+      <h1>会员信息 · 投保确认</h1>
+      <span class="navskip"></span>
+    </div>
+
+    <div class="sum-card" style="margin-top:14px">
+      <div class="sum-title">
+        <div class="logo-sm" title="项目LOGO待定 · 示意图"><svg class="logo-ic" viewBox="0 0 24 24" aria-label="项目LOGO（示意图）" style="stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="3.6" width="18" height="16.8" rx="4.2" opacity=".55"/><circle cx="9.4" cy="9.2" r="1.6"/><path d="M4.8 16.9l3.8-3.9 2.7 2.5 3.7-3.7 4 3.9"/></svg></div>
+        <div><b id="sumPlanName">安康可期 · 患者用药权益保障计划</b><span id="sumOrderNo">申请单号：待生成</span></div>
+        <button class="edit-link" onclick="go('page-enroll');toast('返回上一页修改信息')"><svg style="width:13px;height:13px;vertical-align:-1px"><use href="#i-pen"/></svg> 返回修改</button>
+      </div>
+      <table class="kv2" style="margin-top:4px">
+        <tr><td>患者姓名</td><td id="sumName">—</td></tr>
+        <tr><td>身份证号</td><td id="sumIdno">—</td></tr>
+        <tr><td>证件有效期</td><td id="sumValid">—</td></tr>
+        <tr><td>手机号码</td><td id="sumMobile">—</td></tr>
+        <tr><td>职业</td><td id="sumJob">—</td></tr>
+        <tr><td>有无医保</td><td id="sumIns">—</td></tr>
+        <tr id="relSumRow" style="display:none"><td>关联信息</td><td id="sumRel" style="text-align:left;line-height:1.9">—</td></tr>
+      </table>
+    </div>
+
+    <div class="err-three" id="errThree" style="display:none"></div>
+
+    <div class="section-title"><span class="bar"></span>协议签署确认</div>
+    <div class="card">
+      <label class="agree-all" id="agreeAll" onclick="toggleAgreeAll('main')">
+        <span class="cbx" id="agreeAllCbx"><svg><use href="#i-check"/></svg></span>
+        <span>我已仔细阅读、理解并接受签署《个人信息收集处理告知书》《平台服务协议》《责任免除》《保障计划表及产品条款》《健康告知》《授权及参保声明》。</span>
+      </label>
+      <button class="view-all" onclick="startAgreeRead('main')">点此逐份阅读全部协议 ›</button>
+    </div>
+
+    <div class="section-title"><span class="bar"></span>患者本人签名</div>
+    <div class="card">
+      <div class="sg-head">患者本人签名 <span id="signState"></span></div>
+      <div class="signbox" id="signBox">
+        <canvas id="signCv"></canvas>
+        <div class="sg-hint" id="sgHint">点击上方空白区域，正楷签名（患者）</div>
+      </div>
+      <div class="sg-tools">
+        <button onclick="clearSign('main')">清除重签</button>
+        <button onclick="demoSign('main')">演示签名</button>
+      </div>
+      <div class="tip" style="margin-top:10px"><svg><use href="#i-info"/></svg><span>签名即表示您确认上述信息真实有效，并同意签署以上全部协议。</span></div>
+    </div>
+
+    <div class="submit-bar">
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ghost" style="flex:1;width:auto;min-width:0" onclick="go('page-home')">返回首页</button>
+        <button class="btn btn-primary" style="flex:2;width:auto;min-width:0" onclick="doSubmit()">确认提交</button>
+      </div>
+      <p class="mini">提交即视为完成投保信息确认与在线签署，材料进入平台审核。</p>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       ⑥ 提交成功 / 上传材料状态
+  ============================================================ -->
+  <div class="page" id="page-success">
+    <div class="msg-zone" style="min-height:auto;padding:52px 34px 4px">
+      <div class="msg-ico"><svg><use href="#i-check"/></svg></div>
+      <h2>您的入组申请已提交</h2>
+      <p>平台将在 <b>1 个工作日</b>内完成入组申请核对，<br>请留意平台消息通知。</p>
+    </div>
+
+    <!-- 入组条件 1.1（新确诊）专属：疾病进展险权益（权益二）——1.2 / 选项 2 均不显示 -->
+    <!-- 时间档 1（9/18-9/20）：权益未上线，仅提醒，不可点入申请 -->
+    <div id="extraNoticeWrap" style="display:none">
+      <div class="section-title"><span class="bar"></span>您还可以</div>
+      <div class="ex-note" style="margin:0 16px">
+        <svg><use href="#i-info"/></svg>
+        <span>您还有一份<b>疾病进展险权益</b>可以领取，该权益将在近日上线，敬请留意。</span>
+      </div>
+    </div>
+    <!-- 时间档 2（9/20 后）：权益已上线，提交时已弹窗询问；此处仅在提交后给回执 -->
+    <div id="extraDoneWrap" style="display:none">
+      <div class="card" style="background:#f3fbf6;border:1px solid #cdeed9;display:flex;align-items:center;gap:10px;margin-top:16px">
+        <div style="flex:none;width:30px;height:30px;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;color:#0e9f5e"><svg style="width:16px;height:16px"><use href="#i-check"/></svg></div>
+        <div style="font-size:12px;color:#0e9f5e;font-weight:600;line-height:1.6">疾病进展险权益申请已提交，请留意平台消息通知</div>
+      </div>
+    </div>
+
+    <div class="wrap-btn">
+      <button class="btn btn-primary" onclick="go('page-home')">我知道了</button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       ⑦ 我的订单
+  ============================================================ -->
+  <div class="page" id="page-orders">
+    <div class="navbar">
+      <button class="back" onclick="go('page-home')"><svg><use href="#i-back"/></svg></button>
+      <h1>我的订单</h1>
+      <span class="navskip"></span>
+    </div>
+    <div id="orderList" class="order-list" style="margin-top:12px"></div>
+  </div>
+
+  <!-- ============================================================
+       ⑦-0 我的申请
+            两类申请：① 患者入组申请（状态由手机框外的演示开关切换）
+                      ② 疾病进展险权益申请（权益二）
+  ============================================================ -->
+  <div class="page" id="page-myapply">
+    <div class="navbar">
+      <button class="back" onclick="go('page-home')"><svg><use href="#i-back"/></svg></button>
+      <h1>我的申请</h1>
+      <span class="navskip"></span>
+    </div>
+    <div id="maBody"></div>
+  </div>
+
+  <!-- ============================================================
+       ⑦-1 商保服务专员（首页固定入口 · 按城市查询对接专员及联系方式）
+  ============================================================ -->
+  <div class="page" id="page-specialist">
+    <div class="navbar">
+      <button class="back" onclick="go('page-home')"><svg><use href="#i-back"/></svg></button>
+      <h1>商保服务专员</h1>
+      <span class="navskip"></span>
+    </div>
+
+    <div class="ex-note" style="margin-top:12px">
+      <svg><use href="#i-info"/></svg>
+      <span>请在下表中找到您所在城市的商保服务专员，点击<b>联系方式</b>即可拨打。服务时间：工作日 9:00-21:00。</span>
+    </div>
+
+    <div class="section-title"><span class="bar"></span>城市 / 专员 / 联系方式</div>
+    <div class="sp-wrap">
+      <table class="sp-tb">
+        <thead>
+          <tr><th>城市</th><th>商保服务专员</th><th>联系方式</th></tr>
+        </thead>
+        <tbody id="spBody"></tbody>
+      </table>
+    </div>
+
+    <div class="section-title"><span class="bar"></span>未覆盖城市</div>
+    <div class="card">
+      <div class="svc">
+        <div class="sci"><svg><use href="#i-phone"/></svg></div>
+        <div style="flex:1">
+          <b style="font-size:15px">全国服务专线</b>
+          <p>400-820-0088（工作日 9:00-21:00）</p>
+        </div>
+      </div>
+      <button class="hot-call" onclick="toast('已唤起拨号：400-820-0088（演示）')">拨打全国服务专线（演示）</button>
+    </div>
+
+    <div class="card">
+      <p class="lead-txt" style="font-size:12px">如您所在城市暂未列出专人，或需要调整对接专员，可通过全国服务专线或首页「客服咨询」联系我们，我们会在 1 个工作日内为您安排。</p>
+    </div>
+
+    <p class="mini">专员分工以项目方最新公示为准 · 本页面为原型演示数据</p>
+  </div>
+
+  <!-- ============================================================
+       ⑦-2 疾病进展险权益（权益二 · 疾病进展保险）申请（入组条件 1 · 提交成功页进入）
+            材料参照《入组申请材料（适用于权益二）》；入组时已提交的材料自动带出，无需重复上传
+  ============================================================ -->
+  <div class="page" id="page-extra">
+    <div class="navbar">
+      <button class="back" onclick="go('page-success')"><svg><use href="#i-back"/></svg></button>
+      <h1>疾病进展险权益申请</h1>
+      <span class="navskip"></span>
+    </div>
+
+    <div class="ex-note" style="margin-top:12px">
+      <svg><use href="#i-info"/></svg>
+      <span>申请疾病进展险权益需补充以下材料。您在申请入组时已提交的材料已自动带出，<b>无需重复上传</b>；标「必需」的为必传项，其余为非必传项。</span>
+    </div>
+
+    <div class="section-title"><span class="bar"></span>已带入材料</div>
+    <div class="card" style="padding-bottom:8px">
+      <p class="lead-txt" style="font-size:11.5px;color:var(--ink3);margin-bottom:2px">来自本次入组申请，可直接沿用</p>
+      <div id="exReuseList"></div>
+    </div>
+
+    <div class="section-title"><span class="bar"></span>补充材料</div>
+    <div class="card" id="exNeedList"></div>
+
+    <div class="section-title"><span class="bar"></span>基本信息</div>
+    <div class="card">
+      <div id="exBasic"></div>
+    </div>
+
+    <div class="section-title"><span class="bar"></span>健康告知</div>
+    <div class="card">
+      <div class="hg-row" id="hg1" onclick="toggleHg('hg1')">
+        <span class="cbx"><svg><use href="#i-check"/></svg></span>
+        <span><b>疾病诊断：</b>经血液科医生临床诊断，符合慢性淋巴细胞白血病（CLL）或小淋巴细胞淋巴瘤（SLL）诊断标准，并附有流式细胞检测报告作为诊断依据</span>
+      </div>
+      <div class="hg-row" id="hg2" onclick="toggleHg('hg2')">
+        <span class="cbx"><svg><use href="#i-check"/></svg></span>
+        <span><b>治疗线数：</b>既往未接受过任何针对 CLL/SLL 的系统性抗肿瘤治疗（包括但不限于化疗、靶向治疗、免疫治疗及其他 BTK 抑制剂治疗）</span>
+      </div>
+      <div class="hg-row" id="hg3" onclick="toggleHg('hg3')">
+        <span class="cbx"><svg><use href="#i-check"/></svg></span>
+        <span><b>首次用药：</b>所提交的项目指定药品（阿可替尼）处方为针对 CLL/SLL 的首次 BTKi 治疗</span>
+      </div>
+      <div class="fnote" style="margin:8px 2px 0"><i>＊</i><span>健康告知须在投保前确认，提交前请确认上述告知内容真实、准确。</span></div>
+    </div>
+
+    <div class="submit-bar">
+      <div class="sb-line"><span>提交前请确认补充材料完整、清晰</span></div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ghost" style="flex:1;width:auto;min-width:0" onclick="go('page-success')">返回</button>
+        <button class="btn btn-primary" style="flex:2;width:auto;min-width:0" onclick="submitExtra()">提交申请</button>
+      </div>
+      <p class="mini">提交后平台将在一个工作日内完成材料核对，请留意平台消息通知。</p>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       ⑦-2b 疾病进展险权益 · 确认投保信息
+             参照入组确认页：弹窗提醒进入投保流程 → 本页签署协议（强制逐份阅读弹层）+ 患者本人签名
+             权益申请不做第三方实名认证，进页即可直接签名
+  ============================================================ -->
+  <div class="page" id="page-extraconfirm">
+    <div class="navbar" style="background:var(--tint)">
+      <button class="back" onclick="go('page-extra')"><svg><use href="#i-back"/></svg></button>
+      <h1>确认投保信息</h1>
+      <span class="navskip"></span>
+    </div>
+
+    <div class="sum-card" style="margin-top:14px">
+      <div class="sum-title">
+        <div class="logo-sm" title="项目LOGO待定 · 示意图"><svg class="logo-ic" viewBox="0 0 24 24" aria-label="项目LOGO（示意图）" style="stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="3.6" width="18" height="16.8" rx="4.2" opacity=".55"/><circle cx="9.4" cy="9.2" r="1.6"/><path d="M4.8 16.9l3.8-3.9 2.7 2.5 3.7-3.7 4 3.9"/></svg></div>
+        <div><b id="exPlanName">安康可期 · 疾病进展险权益保障计划</b><span id="exOrderNo">申请单号：拟于提交后生成</span></div>
+        <button class="edit-link" onclick="go('page-extra');toast('返回上一页修改信息')"><svg style="width:13px;height:13px;vertical-align:-1px"><use href="#i-pen"/></svg> 返回修改</button>
+      </div>
+      <table class="kv2" style="margin-top:4px">
+        <tr><td>患者姓名</td><td id="exSumName">—</td></tr>
+        <tr><td>身份证号</td><td id="exSumIdno">—</td></tr>
+        <tr><td>手机号码</td><td id="exSumMobile">—</td></tr>
+        <tr><td>申请权益</td><td>权益二 · 疾病进展保险</td></tr>
+        <tr><td>关联入组申请</td><td id="exSumRef">—</td></tr>
+        <tr><td>补充材料</td><td id="exSumMats">—</td></tr>
+        <tr><td>健康告知</td><td id="exSumHg">—</td></tr>
+      </table>
+    </div>
+
+    <div class="section-title"><span class="bar"></span>协议签署确认</div>
+    <div class="card">
+      <label class="agree-all" id="agreeAllEx" onclick="toggleAgreeAll('extra')">
+        <span class="cbx" id="agreeAllExCbx"><svg><use href="#i-check"/></svg></span>
+        <span>我已仔细阅读、理解并接受签署《个人信息收集处理告知书》《平台服务协议》《责任免除》《保障计划表及产品条款》《健康告知》《授权及参保声明》。</span>
+      </label>
+      <button class="view-all" onclick="startAgreeRead('extra')">点此逐份阅读全部协议 ›</button>
+      <p class="mini" style="margin:10px 0 0;text-align:left">需逐份阅读并同意全部协议后方可提交。</p>
+    </div>
+
+    <div class="section-title"><span class="bar"></span>患者本人签名</div>
+    <div class="card">
+      <div class="sg-head">患者本人签名</div>
+      <div class="signbox" id="signBoxEx">
+        <canvas id="signCvEx"></canvas>
+        <div class="sg-hint" id="sgHintEx">点击上方空白区域，正楷签名（患者）</div>
+      </div>
+      <div class="sg-tools">
+        <button onclick="clearSign('extra')">清除重签</button>
+        <button onclick="demoSign('extra')">演示签名</button>
+      </div>
+      <div class="tip" style="margin-top:10px"><svg><use href="#i-info"/></svg><span>签名即表示您确认上述信息真实有效，并同意签署以上全部协议。</span></div>
+    </div>
+
+    <div class="submit-bar">
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ghost" style="flex:1;width:auto;min-width:0" onclick="go('page-extra')">返回</button>
+        <button class="btn btn-primary" style="flex:2;width:auto;min-width:0" onclick="doSubmitExtra()">确认提交</button>
+      </div>
+      <p class="mini">提交即视为完成投保信息确认与在线签署，材料进入平台审核。</p>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       ⑧ 订单详情
+  ============================================================ -->
+  <div class="page" id="page-orderdetail">
+    <div style="background:var(--tint)">
+      <div class="navbar" style="background:transparent">
+        <button class="back" onclick="go('page-orders')"><svg><use href="#i-back"/></svg></button>
+        <h1>订单详情</h1>
+        <span class="navskip"></span>
+      </div>
+    </div>
+    <div id="odBody"></div>
+  </div>
+
+  <!-- ============================================================
+       ⑨ 实名认证（签名前第三方验证示意）
+  ============================================================ -->
+  <div class="page" id="page-auth">
+    <div class="ext-top">
+      <button class="back" onclick="go('page-confirm')"><svg><use href="#i-back"/></svg></button>
+      <h1>实名认证</h1>
+      <span style="width:46px"></span>
+    </div>
+    <div class="ext-body">
+      <div class="ext-note"><svg><use href="#i-info"/></svg><span>依据《中华人民共和国电子签名法》要求签署方身份真实，身份信息将用来申请数字证书。</span></div>
+
+      <div class="ext-lab">认证方式</div>
+      <div class="ext-pick" onclick="openMethodList()">
+        <span class="pt">认证方式</span><span class="pv" id="extMethodName">运营商三要素认证</span><span class="ar">›</span>
+      </div>
+
+      <div class="ext-lab">认证信息</div>
+      <div class="ext-card">
+        <div class="ex-row"><span class="ex-t">真实姓名<i>*</i></span><span class="ex-v" id="au_nv">—</span></div>
+        <div class="ex-row"><span class="ex-t">身份证号码<i>*</i></span><span class="ex-v" id="au_idv">—</span></div>
+        <div class="ex-row" id="auMobRow"><span class="ex-t">手机号码<i>*</i></span><span class="ex-v" id="au_mv">—</span></div>
+        <div id="auBankBox" style="display:none">
+          <div class="ex-row"><span class="ex-t">银行卡号<i>*</i></span><span class="ex-v"><input id="au_bank" placeholder="请输入银行卡号"></span></div>
+          <div class="ex-row"><span class="ex-t">预留手机号<i>*</i></span><span class="ex-v"><input id="au_bankm" type="tel" maxlength="11" placeholder="请输入银行预留手机号"></span></div>
+        </div>
+        <div class="ex-row" id="auCodeRow"><span class="ex-t">验证码<i>*</i></span><span class="ex-v"><input id="au_code" maxlength="6" placeholder="请输入验证码"><button class="code-btn2" id="au_send" onclick="sendCode()">发送验证码</button></span></div>
+      </div>
+      <div class="ext-face" id="au_faceNote" style="display:none"><svg><use href="#i-info"/></svg><span>将进行<b>人脸活体检测</b>，请在光线充足处正对屏幕完成人脸识别。</span></div>
+
+      <label class="ext-agree" id="authAgree" onclick="toggleAuthAgree()">
+        <span class="cbx"><svg><use href="#i-check"/></svg></span>
+        <span>我已阅读并同意《数字证书服务协议》《管理服务授权》</span>
+      </label>
+      <button class="ext-sub" onclick="submitAuth()">提交认证</button>
+      <p class="ext-tip">第三方实名认证服务 · 用于本次电子签名的身份核验</p>
+    </div>
+  </div>
+
+  <div class="sheet-mask" id="sheetMethod" onclick="closeSheet(this)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="grab"></div>
+      <div class="sheet-head">选择认证方式 <button class="sheet-close" onclick="closeSheet()">✕</button></div>
+      <div class="sheet-body" style="padding:0 0 10px">
+        <div class="method-sheet-row cur" data-m="1" onclick="chooseMethod(1)">运营商三要素认证</div>
+        <div class="method-sheet-row" data-m="2" onclick="chooseMethod(2)">人脸识别</div>
+        <div class="method-sheet-row" data-m="3" onclick="chooseMethod(3)">银行卡四要素认证</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       热线底部弹窗 + 协议弹窗
+  ============================================================ -->
+  <div class="sheet-mask" id="sheetHotline" onclick="closeSheet(this)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="grab"></div>
+      <div class="sheet-head">客服咨询 <button class="sheet-close" onclick="closeSheet()">✕</button></div>
+      <div class="sheet-body">
+        <div class="hotline-hero">
+          <div class="hl-ico" style="background:var(--grad)"><svg><use href="#i-phone"/></svg></div>
+          <h2 id="hlTitle">客服支持</h2>
+          <div class="t" style="margin-top:16px">可通过<b>商保服务专员 / 企业微信客服 / 官方热线</b>咨询<br>提供本项目入组、理赔与用药保障申请的操作咨询</div>
+          <div class="hl-tags"><span>咨询请提供患者姓名</span><span>仅限项目操作咨询</span><span>隐私保护</span></div>
+        </div>
+        <!-- 企微客服二维码：未选 1.1 只给入组申请客服码；选了 1.1 追加疾病进展险客服码 -->
+        <div id="hlQrSec"></div>
+        <div class="hl-note"><b>说明</b>：官方热线号码与企微入口以项目公示为准。本服务仅提供本项目操作相关咨询，不提供涉及疾病诊疗的专业意见；如需了解疾病或用药信息，请联系专业医生。点击下方按钮即可唤起拨号。</div>
+      </div>
+      <div class="sheet-actions">
+        <button class="btn btn-primary" onclick="closeSheet();toast('已唤起拨号（演示）')"><svg style="width:16px;height:16px"><use href="#i-phone"/></svg> 联系客服</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-mask" id="sheetAgree" onclick="closeSheet(this)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="grab"></div>
+      <div class="sheet-head" id="agreeSheetTitle">协议预览 <button class="sheet-close" onclick="closeSheet()">✕</button></div>
+      <div class="sheet-body"><div id="agreeSheetBody"></div></div>
+      <div class="sheet-actions">
+        <button class="btn btn-primary" onclick="closeSheet()">我已阅读并同意此协议</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-mask" id="sheetSample" onclick="closeSheet(this)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="grab"></div>
+      <div class="sheet-head">身份证样张 <button class="sheet-close" onclick="closeSheet()">✕</button></div>
+      <div class="sheet-body">
+        <p class="sm-note">请参照下方示例拍摄<b>身份证正面（人像面）与反面（国徽面）</b>：需完整、清晰、无遮挡、无反光。</p>
+        <div class="smgrid">
+          <div class="smd">
+            <div class="ph"><svg><use href="#i-id"/></svg></div>
+            <b>人像面 · 样张</b><span>含头像、姓名、证件号等信息</span>
+          </div>
+          <div class="smd">
+            <div class="ph"><svg><use href="#i-id"/></svg></div>
+            <b>国徽面 · 样张</b><span>含国徽、签发机关、有效期等</span>
+          </div>
+        </div>
+        <div class="agree-doc" style="margin-top:14px"><p>样张图片为占位示意，正式页面将替换为运营方提供的标准样张图。</p></div>
+      </div>
+      <div class="sheet-actions">
+        <button class="btn btn-primary" onclick="closeSheet()">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-mask" id="sheetWarm" onclick="closeSheet(this)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="grab"></div>
+      <div class="sheet-head">温馨提醒 <button class="sheet-close" onclick="closeSheet()">✕</button></div>
+      <div class="sheet-body">
+        <div class="agree-doc">
+          <h4>即将进入投保流程</h4>
+          <p>您即将进入投保流程，请仔细阅读《个人信息收集处理告知书》《平台服务协议》《责任免除》《保障计划表及产品条款》《健康告知》《授权及参保声明》等内容，并关注承保保司信息。</p>
+          <div class="mark">点击「我知道了」即表示您已知悉上述内容，进入信息确认与在线签署环节。</div>
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <button class="btn btn-primary" onclick="warmGo()">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 时间档 2（9/20 后）· 入组条件 1.1：提交入组后询问是否领取疾病进展险权益 -->
+  <div class="sheet-mask" id="sheetExtraAsk" onclick="closeSheet(this)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="grab"></div>
+      <div class="sheet-head">温馨提醒 <button class="sheet-close" onclick="closeSheet()">✕</button></div>
+      <div class="sheet-body">
+        <div class="agree-doc">
+          <h4>疾病进展险权益领取</h4>
+          <p>您还有一份<b>疾病进展险权益</b>可以领取，是否领取？</p>
+          <div class="mark">该权益仅适用于新确诊的慢性淋巴细胞白血病（CLL）/ 小淋巴细胞淋巴瘤（SLL）患者。</div>
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <button class="btn btn-ghost" style="flex:1;width:auto;min-width:0" onclick="closeSheet()">否</button>
+        <button class="btn btn-primary" style="flex:2;width:auto;min-width:0" onclick="extraAskYes()">是</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-mask" id="sheetErr" onclick="closeSheet(this)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="grab"></div>
+      <div class="sheet-head">温馨提醒 <button class="sheet-close" onclick="closeSheet()">✕</button></div>
+      <div class="sheet-body">
+        <div class="agree-doc">
+          <h4>三要素不一致</h4>
+          <p id="errMsg">请确保输入的姓名、身份证号及手机号码三要素一致后，再进行签名。</p>
+          <div class="mark">姓名、身份证号与手机号需与实名信息保持一致，否则无法进入电子签名授权。</div>
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <button class="btn btn-primary" onclick="closeSheet();go('page-enroll')">返回修改</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-mask ca-center" id="sheetCA" onclick="closeSheet(this)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet-head">温馨提醒 <button class="sheet-close" onclick="closeSheet()">✕</button></div>
+      <div class="sheet-body">
+        <div class="agree-doc">
+          <h4>CA 认证 · 电子签名授权</h4>
+          <p id="caMsg">为保证 <b>【患者姓名】</b> 签名的真实性与可靠性，您即将进入 <b>CA 认证电子签名授权</b>流程。</p>
+          <p>可选择：<b>复制链接后在浏览器中打开验证</b>，或<b>直接跳转到第三方实名认证页面</b>；身份信息仅用于申请数字证书与签署授权，验证通过后即可返回签名。</p>
+        </div>
+        <div class="ca-acts">
+          <button class="ca-linkbtn" onclick="caJump()">复制链接，浏览器打开验证</button>
+          <button class="btn btn-primary" onclick="caJump()">立即跳转验证</button>
+          <div class="ca-back"><button onclick="closeSheet();go('page-home')">返回首页</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-mask" id="sheetAgreeRead" onclick="closeSheet(this)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="grab"></div>
+      <div class="sheet-head">阅读并同意协议 <button class="sheet-close" onclick="closeSheet()">✕</button></div>
+      <div class="agree-tabs" id="agTabs"></div>
+      <div class="read-meta"><span>第 <b id="agIdx">1</b> / 6 份</span><span id="agDoneTip">已阅读并同意 0 份</span></div>
+      <div class="read-body" id="agBody"></div>
+      <div class="read-actions">
+        <button class="arr-btn" id="agPrev" onclick="agPrev()">‹</button>
+        <button class="ra-btn" id="agGo" onclick="agNextDoc()">同意并继续</button>
+        <button class="arr-btn" id="agNext" onclick="agNext()">›</button>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /pages -->
+
+  <div class="dock" id="dock">
+    <button class="dbtn" id="dockBtn" onclick="onDockTap()"><svg><use href="#i-pen"/></svg>申请入组</button>
+  </div>
+
+  <div class="homebar"></div>
+</div><!-- /device -->
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================= 工具 ================= */
+var device = document.getElementById('device');
+var toastEl = document.getElementById('toast');
+var toastTimer;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1900);
+}
+function nowStr(){
+  var d=new Date(); var p=function(n){return n<10?'0'+n:n};
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function idNoShow(s){ if(!s) return '—'; return s.slice(0,6)+'********'+s.slice(14); }
+
+/* ================= 项目信息（单一项目：安康可期） ================= */
+var PROJECT = {
+  ankang:{ key:'ankang', brand:'安康可期', planName:'患者用药权益保障计划',
+    tag:'血液系统肿瘤患者用药保障权益项目', foot:'安康可期 · 血液系统肿瘤患者用药保障权益项目' }
+};
+function project(){ return PROJECT.ankang; }
+function applyTheme(){
+  var p = project();
+  device.setAttribute('data-project', p.key);
+  var set=function(id,t){ var el=document.getElementById(id); if(el){ el.textContent=t; } };
+  set('homeBrand', p.brand);
+  set('homeSub', p.tag);
+  set('enrollTitle', p.brand);
+  var foot=document.getElementById('homeFoot');
+  if(foot){ foot.innerHTML = p.foot + '<br>本页面为产品原型演示 · 内容仅供参考'; }
+  document.querySelectorAll('.btk').forEach(function(el){ el.textContent = p.brand; });
+}
+
+/* ================= 路由 ================= */
+var pages = document.querySelectorAll('.page');
+var HISTORY = [];
+var APPLIED = false;   // 是否已完成入组申请（用于底部悬浮按钮文案切换）
+function go(id){
+  if(id==='page-orders'){ renderOrders(); }
+  if(id==='page-myapply'){ renderMyApply(); }   // 入组申请状态
+  if(id==='page-success'){ refreshExtraEntry(); }   // 条件1：提交成功页显示“疾病进展险权益”入口
+  if(id==='page-orderdetail'){ return; }
+  pages.forEach(function(p){ p.classList.remove('active'); });
+  var el = document.getElementById(id);
+  el.classList.add('active');
+  el.scrollTop = 0;
+  device.classList.toggle('topgrad', id==='page-home');
+  device.classList.toggle('homedock', id==='page-home');
+  if(id==='page-home'){ syncDock(); refreshExtraEntry(); }
+  HISTORY.push(id);
+}
+/* 首页底部悬浮按钮（申请入组 / 申请理赔） */
+function syncDock(){
+  var b = document.getElementById('dockBtn'); if(!b) return;
+  if(APPLIED){
+    b.innerHTML = '<svg><use href="#i-shield"/></svg>申请理赔<small>（理赔申请页待接入）</small>';
+  } else {
+    b.innerHTML = '<svg><use href="#i-pen"/></svg>申请入组';
+  }
+}
+function onDockTap(){
+  if(APPLIED){ toast('「申请理赔」页面待接入（原型演示，仅展示按钮）'); }
+  else { go('page-enroll'); }
+}
+/* 专用订单详情跳转 */
+function viewOrder(i){ openOrder(i); }
+function openOrder(idx){
+  var o = ORDERS[idx]; if(!o) return;
+  CUR_ORDER = o;
+  renderOrderDetail(o);
+  pages.forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('page-orderdetail').classList.add('active');
+  document.getElementById('page-orderdetail').scrollTop = 0;
+  HISTORY.push('page-orderdetail');
+}
+
+/* （新项目无“选择手术”步骤：chooseProject 已移除，进入即项目首页） */
+
+/* ================= 静态渲染 & 文案 ================= */
+var MATERIALS = [
+  {k:'id_front', label:'身份证 · 人像面', tip:'上传本人身份证正面（含姓名、照片一面），系统自动 OCR 提取身份信息', icon:'card', cls:'card', ocr:true},
+  {k:'id_back',  label:'身份证 · 国徽面', tip:'上传身份证国徽面，确保边框、文字完整清晰', icon:'card', cls:'card'},
+  {k:'diag',     label:'诊断证明', tip:'由就诊医院出具的含诊断结论的证明文件（影像或清晰照片）', icon:'med', cls:'med'},
+  {k:'record',   label:'门诊病历 / 出院记录', tip:'门诊病历或出院记录，可多页上传', icon:'doc', cls:'doc'},
+  {k:'presc',    label:'项目指定药品处方', tip:'正规医疗机构开具的项目指定药品处方（清晰照片或影像）', icon:'doc', cls:'doc'},
+  {k:'invoice',  label:'购药发票', tip:'与处方对应的购药发票（票据照片或电子票据）', icon:'money', cls:'money'}
+];
+var state = {mats:{}};   // k -> {name}
+var AGREES = [
+  {n:'《保障计划表及产品条款》'},
+  {n:'《授权及参保声明》'},
+  {n:'《平台服务协议》'},
+  {n:'《责任免除声明》'},
+  {n:'《患者知情同意书》'},
+  {n:'《个人信息收集处理告知书》'},
+  {n:'《数据授权》'}
+];
+var agreed = {};
+
+/* 协议正文（演示示意文本） */
+var DOCBODY = {
+ '《保障计划表及产品条款》':['本条约定被保险人、保障责任、责任免除、保险金额、保险期间等核心内容。','保障责任范围、给付比例及免责情形均以合作保险公司在售保险产品的正式条款及投保告知书为准。','投保前请完整阅读条款，确认符合投保条件后再行投保。本页正文仅为演示占位文本。'],
+ '《授权及参保声明》':['申请人确认：为被保险人投保所填信息及所传材料真实、准确、完整，并同意将相关信息提交保险公司核保。','申请人同意保险公司及其合作机构依约开展核保、承保、理赔调查与给付，并接受相关权利义务约束。','申请人已知晓如存在故意隐瞒或虚假告知，可能影响承保结论甚至导致保单无效，相关法律后果由申请人承担。'],
+ '《平台服务协议》':['本协议约定平台为用户提供的申请、材料代传、进度通知、理赔协助等服务内容与用户义务。','平台负责流程运营与材料传输，投保与理赔的最终决定权归合作保险公司。','用户不得利用平台从事虚假申报、代刷等违规行为，违者平台有权拒绝服务并依法处理。'],
+ '《责任免除声明》':['因下列情形导致的费用，保险人不承担给付责任：投保前已存在的未如实告知的疾病、故意行为、违法犯罪、未遵医嘱等（以正式条款责任免除约定为准）。','本声明仅为提示性摘要，完整责任免除内容请以《保障计划表及产品条款》正文及投保告知书为准。','如有疑问请拨打服务热线，由专员为您逐条解释。'],
+ '《患者知情同意书》':['患者/监护人确认已了解“安康可期”患者权益项目的内容与规则，理解本项目为费用补偿型团体医疗保险下的患者用药权益项目。','患者/监护人同意按项目规则提供真实信息与材料，用于入组申请、理赔/直付审核，并同意平台在法律允许范围内核对就诊与用药信息。','本项目不替代任何医疗建议与诊疗决策，相关诊疗与用药安排请遵从主诊医生指导。'],
+ '《个人信息收集处理告知书》':['为办理投保、核保、理赔及客户服务之目的，平台将收集患者姓名、身份证件、联系方式、医疗病历、检查报告及票据等个人信息与敏感个人信息。','平台将依照法律法规及最小必要原则处理上述信息，采取安全措施保护信息安全，仅在本计划及相关机构间依授权共享，不外泄、不用于无关用途。','您有权查阅、更正、撤回同意及要求删除您的个人信息。联系方式：400 服务热线。'],
+ '《数据授权》':['申请人授权平台与合作保险公司、再保及调查机构在核保理赔需要范围内调用、核验、存留相关数据。','授权期限自签署之日起至本计划服务及理赔义务履行完毕止；撤销授权可能影响核保与理赔进度。','数据使用遵循个人信息保护相关法律法规，具体见《个人信息收集处理告知书》。']
+};
+
+/* ============ 申请入组（对外演示，精简、去强校验） ============ */
+function matIcon(cls){ return '<svg><use href="#i-'+ (cls==='card'?'id':cls==='med'?'echo':cls==='money'?'money':'doc') +'"/></svg>'; }
+function matKv(k){ return MATERIALS.filter(function(x){return x.k===k})[0]; }
+function pickFile(k){
+  var inp=document.createElement('input');
+  inp.type='file'; inp.accept='image/*';
+  inp.onchange=function(){ if(inp.files && inp.files[0]){ simUpload(k, inp.files[0].name); } };
+  inp.click();
+}
+function simUpload(k, fname){
+  var m=matKv(k); if(!m) return;
+  state.mats[k]={name: fname || (m.label+'.jpg')};
+  var box=document.getElementById('mat_'+k);           // 兼容旧材料卡片（不存在则跳过）
+  if(box){ box.classList.add('done'); box.querySelector('.fname').textContent=state.mats[k].name; }
+  if(k.indexOf('id_')===0){ fillIdCell(k); }
+  if(m.ocr){ runOcr(); }
+  if(!fname){ toast(m.label+' 已上传'); }
+}
+function removeMat(k){
+  delete state.mats[k];
+  var box=document.getElementById('mat_'+k);
+  if(box){ box.classList.remove('done'); }
+  if(k==='id_front'){ clearOcr(); }
+  if(k.indexOf('id_')===0){ fillIdCell(k); }
+}
+function fillIdCell(k){
+  var face = (k==='id_front') ? 'front' : 'back';
+  var body=document.getElementById('icbody_'+face); if(!body) return;
+  if(state.mats[k]){
+    body.className='ic-body ok';
+    body.innerHTML='<svg><use href="#i-check"/></svg>已上传<br>点击可修改';
+  } else {
+    body.className='ic-body';
+    body.innerHTML='<svg><use href="#i-cam"/></svg>'+(face==='front'?'上传正面照片':'上传反面照片');
+  }
+}
+function pickId(face){ pickFile(face==='front' ? 'id_front' : 'id_back'); }
+
+/* OCR 演示：人像面 → 回填 */
+function samplePerson(){
+  var list=[
+    {name:'张桂芳', sex:'女', birth:'1962-03-08', idno:'110101196203080021'},
+    {name:'李建国', sex:'男', birth:'1958-11-24', idno:'110101195811240013'},
+    {name:'王秀兰', sex:'女', birth:'1966-07-12', idno:'110101196607120047'}
+  ];
+  return list[Math.floor(Math.random()*list.length)];
+}
+function runOcr(){
+  var s=samplePerson();
+  var e1=document.getElementById('f_name'); if(e1){ e1.value=s.name; }
+  var e2=document.getElementById('f_idno'); if(e2){ e2.value=s.idno; }
+  var e3=document.getElementById('f_valid'); if(e3 && !e3.value){ e3.value='长期'; }  // 证件有效期按证件带出（演示）
+  var tag=document.getElementById('ocrTag'); if(tag){ tag.style.display='inline'; }
+  toast('证件识别成功，信息已自动回填，请核对');
+}
+function clearOcr(){
+  var t=document.getElementById('ocrTag'); if(t){ t.style.display='none'; }
+}
+
+/* 证明材料：一处多图上传 */
+var DOCS=[];
+var DOC_LABELS=[
+  {t:'诊断证明', i:'med'},
+  {t:'门诊病历/出院记录', i:'doc'},
+  {t:'项目指定药品处方', i:'doc'}
+];
+function renderDocGrid(){
+  var g=document.getElementById('docGrid'); if(!g) return;
+  var h='';
+  DOCS.forEach(function(d,idx){
+    h+='<div class="docitem"><svg class="dv"><use href="#i-'+d.i+'"/></svg><span class="df">'+d.t+'</span>'+
+       '<span class="x" onclick="delDoc('+idx+')">✕</span></div>';
+  });
+  h+='<div class="docitem add" onclick="addDocByPicker()"><svg><use href="#i-cam"/></svg><span>添加</span></div>';
+  g.innerHTML=h;
+}
+function addDoc(fname, label, ic){
+  var pick=DOC_LABELS[DOCS.length % DOC_LABELS.length] || DOC_LABELS[0];
+  DOCS.push({t:(label||pick.t), i:(ic||pick.i), name:fname});
+  renderDocGrid();
+}
+function addDocByPicker(){
+  var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.multiple=true;
+  inp.onchange=function(){
+    if(inp.files && inp.files.length){
+      for(var i=0;i<inp.files.length && i<8;i++){ addDoc(inp.files[i].name); }
+      toast('已上传 '+Math.min(inp.files.length,8)+' 张证明材料');
+    }
+  };
+  inp.click();
+}
+function delDoc(idx){ DOCS.splice(idx,1); renderDocGrid(); }
+function addDocDemo(){
+  DOC_LABELS.forEach(function(d){ DOCS.push({t:d.t, i:d.i, name:d.t+'.jpg'}); });
+  renderDocGrid(); toast('已演示补齐 ' + DOC_LABELS.length + ' 份证明材料');
+}
+function renderMats(){   // 初始化申请页（首页挂载时的入口）
+  if(document.getElementById('docGrid')){ renderDocGrid(); }
+  fillIdCell('id_front'); fillIdCell('id_back');
+}
+
+/* ================= 协议签署（两套流程共用）=================
+   AG_CTX='main'  入组申请（page-confirm）
+   AG_CTX='extra' 疾病进展险权益申请（page-extraconfirm）
+   两套流程的阅读进度彼此独立；逐份阅读弹层共用 sheetAgreeRead */
+var ALL_DOCS=['《个人信息收集处理告知书》','《平台服务协议》','《责任免除》','《保障计划表及产品条款》','《健康告知》','《授权及参保声明》'];
+var AG_CTX='main';
+var AG_ST={ main:{all:false, idx:0, ok:{}}, extra:{all:false, idx:0, ok:{}} };
+function agS(){ return AG_ST[AG_CTX] || AG_ST.main; }
+function agAllEl(){ return document.getElementById(AG_CTX==='extra' ? 'agreeAllEx' : 'agreeAll'); }
+function agReset(ctx){
+  AG_ST[ctx] = {all:false, idx:0, ok:{}};
+  var el=document.getElementById(ctx==='extra' ? 'agreeAllEx' : 'agreeAll');
+  if(el){ el.classList.remove('on'); }
+}
+function toggleAgreeAll(ctx){
+  AG_CTX = ctx || 'main';
+  // 已全部同意时再次点击：清除已读，重新进入逐份阅读
+  if(agS().all){ agReset(AG_CTX); }
+  startAgreeRead(AG_CTX);
+}
+function startAgreeRead(ctx){
+  AG_CTX = ctx || 'main';
+  var s=agS();
+  var first=0;
+  for(var i=0;i<ALL_DOCS.length;i++){ if(!s.ok[i]){ first=i; break; } }
+  s.idx = s.all ? 0 : first;
+  renderAgRead();
+  openSheet('sheetAgreeRead');
+}
+function agDocHTML(i){
+  var t=ALL_DOCS[i];
+  var paras=DOCBODY[t];
+  if(!paras || !paras.length){
+    var name=t.replace(/《|》/g,'');
+    paras=[
+      '「'+name+'」用于约定本项目中的相关权利义务、信息收集处理与授权范围等事项。',
+      '请确认已充分阅读并理解其内容；涉及保障责任、责任免除、个人信息处理方式与授权范围等内容，均以正式公示版本为准。',
+      '如对条款有任何疑问，可通过首页「客服咨询」联系客服。本页面为演示文本。'
+    ];
+  }
+  return '<div class="agree-doc"><h4>'+t+'</h4>'+
+    paras.map(function(p){ return '<p>'+p+'</p>'; }).join('')+
+    '<div class="mark">本页面为协议预览示意文本，正式内容以平台公示版本为准。</div></div>';
+}
+function countOk(){
+  var s=agS(), c=0;
+  for(var i=0;i<ALL_DOCS.length;i++){ if(s.ok[i]){ c++; } }
+  return c;
+}
+function renderAgRead(){
+  var s=agS();
+  var tabs='';
+  ALL_DOCS.forEach(function(t,i){
+    tabs+='<span class="at '+(i===s.idx?'cur':'')+(s.ok[i]?' done':'')+'" onclick="agJump('+i+')">'+t+'</span>';
+  });
+  document.getElementById('agTabs').innerHTML=tabs;
+  document.getElementById('agBody').innerHTML=agDocHTML(s.idx);
+  document.getElementById('agIdx').textContent=(s.idx+1);
+  document.getElementById('agDoneTip').textContent='已阅读并同意 '+(s.all?ALL_DOCS.length:countOk())+' 份';
+  var go=document.getElementById('agGo');
+  if(s.idx===ALL_DOCS.length-1){ go.textContent = s.all ? '已全部同意' : '同意并完成'; }
+  else { go.textContent='同意并继续'; }
+  var prev=document.getElementById('agPrev'), next=document.getElementById('agNext');
+  if(prev){ prev.disabled = s.idx===0; }
+  if(next){ next.disabled = s.idx===ALL_DOCS.length-1; }
+}
+function agJump(i){ var s=agS(); if(i>=0 && i<ALL_DOCS.length){ s.idx=i; renderAgRead(); } }
+function agNext(){ var s=agS(); if(s.idx<ALL_DOCS.length-1){ s.idx++; renderAgRead(); } }
+function agPrev(){ var s=agS(); if(s.idx>0){ s.idx--; renderAgRead(); } }
+function agNextDoc(){
+  var s=agS();
+  s.ok[s.idx]=true;
+  if(s.idx<ALL_DOCS.length-1){ s.idx++; renderAgRead(); }
+  else { finishAgree(); }
+}
+function finishAgree(){
+  agS().all=true;
+  var el=agAllEl(); if(el){ el.classList.add('on'); }
+  closeSheet();
+  toast('已阅读并同意全部 '+ALL_DOCS.length+' 份协议');
+}
+
+/* ================= 签名板（两套流程共用）=================
+   needAuth=true  入组申请：签名前须完成实名认证，否则先走三要素 → CA → 第三方认证
+   needAuth=false 疾病进展险权益申请：不做第三方实名认证，进页即可直接签名 */
+var SIGNED_ST={ main:false, extra:false };
+var SIGN_CFG={
+  main: {cv:'signCv',   box:'signBox',   needAuth:true},
+  extra:{cv:'signCvEx', box:'signBoxEx', needAuth:false}
+};
+function bindSign(ctx){
+  ctx = ctx || 'main';
+  var cfg=SIGN_CFG[ctx];
+  var cv=document.getElementById(cfg.cv); if(!cv){ return; }
+  cv.width=660; cv.height=300;
+  var box=document.getElementById(cfg.box) || cv.parentElement;
+  var c2=cv.getContext('2d');
+  var drawing=false;
+  function pos(e){
+    var r=cv.getBoundingClientRect();
+    var p=(e.touches && e.touches[0]) || e;
+    return {x:(p.clientX-r.left)*(cv.width/r.width), y:(p.clientY-r.top)*(cv.height/r.height)};
+  }
+  function down(e){
+    e.preventDefault();
+    if(cfg.needAuth && !AUTH_OK){ startSignFlow(); return; }   // 入组：未实名认证 → 先进入验证流程
+    drawing=true;
+    c2.lineWidth=7; c2.lineCap='round'; c2.lineJoin='round'; c2.strokeStyle='#2c3a3f';
+    c2.beginPath();
+    var p=pos(e); c2.moveTo(p.x,p.y);
+    if(box){ box.classList.add('signed'); }
+  }
+  function move(e){
+    if(!drawing) return;
+    e.preventDefault();
+    var p=pos(e); c2.lineTo(p.x,p.y); c2.stroke();
+  }
+  function up(){
+    drawing=false;
+    SIGNED_ST[ctx]=signInked(cv);
+  }
+  cv.addEventListener('mousedown', down);
+  cv.addEventListener('mousemove', move);
+  window.addEventListener('mouseup', up);
+  cv.addEventListener('touchstart', down, {passive:false});
+  cv.addEventListener('touchmove', move, {passive:false});
+  cv.addEventListener('touchend', up);
+}
+function signInked(cv){
+  try{
+    var d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;
+    var c=0;
+    for(var i=3;i<d.length;i+=4){ if(d[i]>0){ c++; if(c>400) break; } }
+    return c>400;
+  }catch(err){ return true; }
+}
+function clearSign(ctx){
+  ctx = ctx || 'main';
+  var cfg=SIGN_CFG[ctx];
+  var cv=document.getElementById(cfg.cv); if(!cv){ return; }
+  cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
+  var b=document.getElementById(cfg.box); if(b){ b.classList.remove('signed'); }
+  SIGNED_ST[ctx]=false;
+}
+function demoSign(ctx){
+  ctx = ctx || 'main';
+  var cfg=SIGN_CFG[ctx];
+  var cv=document.getElementById(cfg.cv); if(!cv){ return; }
+  if(cfg.needAuth && !AUTH_OK){ toast('请先完成实名认证后再签名'); startSignFlow(); return; }
+  var c2=cv.getContext('2d');
+  c2.clearRect(0,0,cv.width,cv.height);
+  c2.font='bold 170px "KaiTi","STKaiti","楷体",serif';
+  c2.textAlign='center'; c2.textBaseline='middle';
+  c2.fillStyle='rgba(40,60,70,.92)';
+  var name=(document.getElementById('f_name').value||'').trim() || '患者';
+  c2.fillText(name, cv.width/2, cv.height*0.6);
+  var box=document.getElementById(cfg.box); if(box){ box.classList.add('signed'); }
+  SIGNED_ST[ctx]=true;
+}
+
+/* ---- 签名前：三要素预校验 → CA 授权 → 第三方实名认证 ---- */
+var AUTH_OK=false;       // 是否已完成实名认证
+var AUTH_MODE=1;         // 1 运营商三要素 / 2 人脸识别 / 3 银行卡四要素
+var AUTH_AGREED=false;
+var CODE_T=null;
+var METHOD_NAME=['','运营商三要素认证','人脸识别','银行卡四要素认证'];
+function maskId(v){ return v ? (v.slice(0,6)+'********'+v.slice(14)) : '—'; }
+function maskPhone(v){ return v ? (v.slice(0,3)+'****'+v.slice(7)) : '—'; }
+function caJump(){ closeSheet(); go('page-auth'); setAuth(AUTH_MODE); }
+function startSignFlow(){
+  var fv=function(id){ return (document.getElementById(id)||{}).value||''; };
+  var name=fv('f_name'), id=fv('f_idno'), mob=fv('f_mobile');
+  var err='';
+  if(!name || name.trim().length<2){ err='患者姓名未填写或格式不正确'; }
+  else if(!/^(\d{17}[\dXx])$/.test(id)){ err='身份证号码未填写或不是 18 位'; }
+  else if(!/^1\d{10}$/.test(mob)){ err='手机号码未填写或不是 11 位'; }
+  if(err){
+    var em=document.getElementById('errThree');
+    if(em){
+      em.style.display='flex';
+      em.innerHTML='<svg><use href="#i-alert"/></svg><div>请确保输入的<b>姓名、身份证号及手机号码</b>三要素一致。<div style="margin-top:2px;color:#8a6313">提示：'+err+'</div></div>';
+    }
+    toast('三要素信息不一致');
+    return;
+  }
+  var e2=document.getElementById('errThree'); if(e2){ e2.style.display='none'; }
+  var nm=name.trim();
+  var cm=document.getElementById('caMsg');
+  if(cm){ cm.innerHTML='为保证 <b>'+nm+'</b> 签名的真实性与可靠性，您即将进入 <b>CA 认证电子签名授权</b>流程。'; }
+  prefillAuth();
+  openSheet('sheetCA');
+}
+function prefillAuth(){
+  var fv=function(id){ return (document.getElementById(id)||{}).value||''; };
+  var txt=function(id,v){ var e=document.getElementById(id); if(e){ e.textContent=v; } };
+  txt('au_nv', fv('f_name') || '—');
+  txt('au_idv', fv('f_idno') ? maskId(fv('f_idno')) : '—');
+  txt('au_mv', fv('f_mobile') ? maskPhone(fv('f_mobile')) : '—');
+  var bk=document.getElementById('au_bank'); if(bk){ bk.value=''; }
+  var bm=document.getElementById('au_bankm'); if(bm){ bm.value=(AUTH_MODE===3 ? fv('f_mobile') : ''); }
+  var cd=document.getElementById('au_code'); if(cd){ cd.value=''; }
+  var ag=document.getElementById('authAgree'); if(ag){ ag.classList.remove('on'); }
+  AUTH_AGREED=false;
+}
+function refreshMethodUI(){
+  var nm=document.getElementById('extMethodName'); if(nm){ nm.textContent=(METHOD_NAME[AUTH_MODE]||METHOD_NAME[1]); }
+  var bank=document.getElementById('auBankBox'), mob=document.getElementById('auMobRow'),
+      code=document.getElementById('auCodeRow'), face=document.getElementById('au_faceNote');
+  if(bank){ bank.style.display = (AUTH_MODE===3) ? '' : 'none'; }
+  if(mob){ mob.style.display = (AUTH_MODE===1) ? '' : 'none'; }
+  if(code){ code.style.display = (AUTH_MODE===2) ? 'none' : ''; }
+  if(face){ face.style.display = (AUTH_MODE===2) ? 'flex' : 'none'; }
+  var rows=document.querySelectorAll('#sheetMethod .method-sheet-row');
+  for(var i=0;i<rows.length;i++){
+    var el=rows[i];
+    if(parseInt(el.getAttribute('data-m'),10)===AUTH_MODE){ el.classList.add('cur'); } else { el.classList.remove('cur'); }
+  }
+}
+function openMethodList(){ refreshMethodUI(); openSheet('sheetMethod'); }
+function chooseMethod(m){ setAuth(m); closeSheet(); }
+function setAuth(m){
+  AUTH_MODE=m;
+  refreshMethodUI();
+  prefillAuth();
+}
+function toggleAuthAgree(){
+  var el=document.getElementById('authAgree'); if(!el) return;
+  el.classList.toggle('on');
+  AUTH_AGREED=el.classList.contains('on');
+}
+function sendCode(){
+  var btn=document.getElementById('au_send'); if(!btn) return;
+  if(CODE_T){ return; }
+  toast('验证码已发送（演示：123456）');
+  btn.disabled=true;
+  var s=60;
+  CODE_T=setInterval(function(){
+    btn.textContent='重新发送('+s+'s)';
+    s--;
+    if(s<0){ clearInterval(CODE_T); CODE_T=null; btn.disabled=false; btn.textContent='发送验证码'; }
+  },1000);
+}
+function submitAuth(){
+  var fv=function(id){ return (document.getElementById(id)||{}).value||''; };
+  var name=fv('f_name'), id=fv('f_idno'), mob=fv('f_mobile');
+  if(!name || name.trim().length<2){ toast('请先完善真实姓名'); return; }
+  if(!/^(\d{17}[\dXx])$/.test(id)){ toast('请先完善身份证号码'); return; }
+  if(AUTH_MODE===1 && !/^1\d{10}$/.test(mob)){ toast('请先完善手机号码'); return; }
+  if(AUTH_MODE===3){
+    if(!/^\d{12,19}$/.test(fv('au_bank'))){ toast('请填写正确的银行卡号'); return; }
+    if(!/^1\d{10}$/.test(fv('au_bankm'))){ toast('请填写正确的银行卡预留手机号'); return; }
+  }
+  if(AUTH_MODE!==2 && !/^\d{6}$/.test(fv('au_code'))){ toast('请输入 6 位短信验证码'); return; }
+  if(!AUTH_AGREED){ toast('请先勾选同意《数字证书服务协议》《管理服务授权》'); return; }
+  toast('认证提交中，请稍候…');
+  setTimeout(function(){
+    AUTH_OK=true;
+    toast('实名认证通过，可返回签名');
+    go('page-confirm');
+    updateSignUI();
+  }, 900);
+}
+function updateSignUI(){
+  var hint=document.getElementById('sgHint');
+  var st=document.getElementById('signState');
+  if(hint){ hint.textContent = AUTH_OK ? '点击上方空白区域，正楷签名（患者）' : '请先点击完成实名认证，认证通过后方可签名'; }
+  if(st){ st.innerHTML = AUTH_OK ? '<span class="sg-ok"><svg><use href="#i-check"/></svg> 实名认证已完成</span>' : ''; }
+}
+
+/* ---- 提交入口（对外演示：不校验必填） ---- */
+function doEnrollSubmit(){
+  renderConfirm();
+  openWarm('page-confirm');   // 先弹温馨提醒：即将进入投保流程
+}
+
+/* ---- 入组条件（单选）：仅作信息记录，不影响入组申请条件与材料 ----
+   '' | '1'（选项 1 主项，待选子项） | '1.1' 新确诊 | '1.2' 既往已治疗 | '2'
+   逻辑沿用：1.1 走原「选项 1」逻辑（提交入组后触发疾病进展险权益），
+             1.2 走原「选项 2」逻辑（不触发）。 */
+var COND = '';
+
+function condLabel(){
+  if(COND==='1.1'){ return '选项 1 · 1.1 新确诊患者（既往从未接受过抗血液系统肿瘤治疗）· 成人慢性淋巴细胞白血病（CLL）/ 成人小淋巴细胞淋巴瘤（SLL）'; }
+  if(COND==='1.2'){ return '选项 1 · 1.2 既往已接受过抗血液系统肿瘤治疗 · 成人慢性淋巴细胞白血病（CLL）/ 成人小淋巴细胞淋巴瘤（SLL）'; }
+  if(COND==='2'){ return '选项 2 · 既往至少接受过一种治疗的成人套细胞淋巴瘤（MCL）'; }
+  return '—';
+}
+function selectCond(v){
+  COND = String(v);
+  var lv1 = (COND==='1' || COND==='1.1' || COND==='1.2');
+  var el=function(id){ return document.getElementById(id); };
+  if(el('condOpt1')){ el('condOpt1').classList.toggle('sel', lv1); }
+  if(el('condOpt2')){ el('condOpt2').classList.toggle('sel', COND==='2'); }
+  if(el('condOpt11')){ el('condOpt11').classList.toggle('sel', COND==='1.1'); }
+  if(el('condOpt12')){ el('condOpt12').classList.toggle('sel', COND==='1.2'); }
+  if(el('condSub')){ el('condSub').classList.toggle('show', lv1); }
+  if(COND==='1'){ toast('已选择选项 1，请继续选择 1.1 / 1.2'); }
+  else if(COND==='1.1'){ toast('已选择 1.1 新确诊患者'); }
+  else if(COND==='1.2'){ toast('已选择 1.2 既往已接受过抗血液系统肿瘤治疗'); }
+  else if(COND==='2'){ toast('已选择选项 2（MCL）'); }
+}
+function nextStep(){
+  doEnrollSubmit();
+}
+
+/* ================= 确认投保信息 ================= */
+function setTxt(id,v){ var e=document.getElementById(id); if(e){ e.textContent=v; } }
+function toggleRel(){
+  var box=document.getElementById('relFields'); var sw=document.getElementById('relSwitch');
+  if(!box||!sw) return;
+  var on = box.style.display==='none';
+  box.style.display = on ? 'block' : 'none';
+  if(on){ sw.classList.add('on'); } else { sw.classList.remove('on'); }
+}
+function relOn(){
+  var box=document.getElementById('relFields');
+  return box && box.style.display!=='none';
+}
+function renderConfirm(){
+  var p=project();
+  var f=function(id){ return (document.getElementById(id)||{}).value||''; };
+  setTxt('sumPlanName', p.brand + ' · ' + p.planName);
+  setTxt('sumOrderNo', '申请单号：拟于提交后生成');
+  setTxt('sumName', f('f_name') || '—');
+  setTxt('sumIdno', f('f_idno') ? idNoShow(f('f_idno')) : '—');
+  setTxt('sumValid', f('f_valid') || '—');
+  setTxt('sumMobile', f('f_mobile') || '—');
+  setTxt('sumJob', f('f_job') || '—');
+  setTxt('sumIns', f('f_ins') || '—');
+  // 关联信息（开关开启时回显，关闭则整行隐藏）
+  var row=document.getElementById('relSumRow');
+  if(relOn()){
+    var rp=[];
+    if(f('f_relRel')) rp.push(f('f_relRel'));
+    if(f('f_relName')) rp.push('姓名：'+f('f_relName'));
+    if(f('f_relId')) rp.push(idNoShow(f('f_relId')));
+    if(f('f_relMobile')) rp.push(f('f_relMobile'));
+    if(f('f_relJob')) rp.push(f('f_relJob'));
+    if(f('f_relIns')) rp.push(f('f_relIns'));
+    setTxt('sumRel', rp.length ? rp.join(' · ') : '未填写');
+    if(row){ row.style.display=''; }
+  } else {
+    if(row){ row.style.display='none'; }
+  }
+  // 进入确认页前重置协议勾选、签名与实名认证
+  agReset('main');
+  AUTH_OK=false;
+  clearSign('main');
+  updateSignUI();
+}
+
+/* ================= 提交成功 ================= */
+var ORDERS=[];
+var CUR_ORDER=null;
+var STATUSCFG={
+  'material': {label:'材料核对中', cls:'st-blue', desc:'平台正在核对您提交的材料完整性。'},
+  'audit':    {label:'理赔审核中', cls:'st-orange', desc:'材料已核对通过，正在平台/保险机构审核中。'},
+  'todo':     {label:'待审核理赔', cls:'st-purple', desc:'已进入理赔受理队列，等待正式受理。'},
+  'done':     {label:'理赔审核已完成', cls:'st-green', desc:'您的申请已审核通过，保障/理赔安排已生效。'},
+  'fail':     {label:'核对不通过', cls:'st-red', desc:'以下材料未通过核对，请按提示补充后重新提交。'}
+};
+function makeOrderNo(i){
+  var d=new Date(); var p=function(n){return n<10?'0'+n:n;};
+  var base='HL'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate());
+  return base + (i+1001);
+}
+function timeAgo(days){
+  var d=new Date(); d.setDate(d.getDate()-days);
+  var p=function(n){return n<10?'0'+n:n;};
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function statusMeta(key){ return STATUSCFG[key]||STATUSCFG.material; }
+function stHtml(key,label){
+  var m=STATUSCFG[key]||STATUSCFG.material;
+  var dot='';
+  if(key==='material'||key==='audit'||key==='todo') dot='<svg><use href="#i-clock"/></svg>';
+  if(key==='done') dot='<svg><use href="#i-check"/></svg>';
+  if(key==='fail') dot='<svg><use href="#i-alert"/></svg>';
+  return '<span class="st '+m.cls+'">'+(dot||'')+ (label||m.label)+'</span>';
+}
+function renderOrders(){
+  var p=project();
+  if(!ORDERS.length || ORDERS[0].brand!==p.brand){ seedByBrand(p.key); }
+  var html='';
+  ORDERS.forEach(function(o,i){
+    var m=statusMeta(o.status);
+    html += '<div class="order-item" onclick="viewOrder('+i+')">'+
+      '<div class="oi-top">'+
+        '<div class="oi-logo" title="项目LOGO待定 · 示意图"><svg class="logo-ic" viewBox="0 0 24 24" aria-label="项目LOGO（示意图）" style="stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="3.6" width="18" height="16.8" rx="4.2" opacity=".55"/><circle cx="9.4" cy="9.2" r="1.6"/><path d="M4.8 16.9l3.8-3.9 2.7 2.5 3.7-3.7 4 3.9"/></svg></div>'+
+        '<div class="oi-title"><b>'+p.brand+'</b><span class="pname">'+(o.sub||'用药保障 · 申请')+'</span></div>'+
+        stHtml(o.status)+
+      '</div>'+
+      '<div class="oi-mid">'+
+        '<div class="icon"><svg><use href="#i-clock"/></svg></div>'+
+        '<div class="txt"><b>'+m.desc+'</b><span>'+(o.tip||'')+'</span></div>'+
+        '<span class="go">›</span>'+
+      '</div>'+
+      '<div class="oi-foot"><span class="no">单号 '+o.no+'</span><span>提交于 '+o.time+'</span></div>'+
+      '</div>';
+  });
+  document.getElementById('orderList').innerHTML=html;
+}
+function seedByBrand(brandKey){
+  var p=project();
+  var samples=[
+    {status:'material', sub:'入组申请', days:0.2, tip:'材料核对通常 1 个工作日，请耐心等待。'},
+    {status:'audit', sub:'理赔申请', days:2, tip:'如审核需要补充材料，将短信通知您。'},
+    {status:'todo', sub:'理赔申请', days:4, tip:'理赔材料已受理，等待合作机构正式审核。'},
+    {status:'done', sub:'理赔申请', days:6, tip:'审核已完成，可查看保障凭证。', fromName:'张桂芳'},
+    {status:'fail', sub:'理赔申请', days:8, tip:'处方 / 购药发票存在涂改痕迹，请重传后重新提交。'}
+  ];
+  var arr=[];
+  samples.forEach(function(s,i){
+    arr.push({
+      brand:p.brand, status:s.status, sub:s.sub, days:s.days, tip:s.tip,
+      no: makeOrderNo(i), time: timeAgo(s.days), fromName:s.fromName
+    });
+  });
+  ORDERS=arr;
+}
+
+/* ---- 订单详情渲染 ---- */
+/* 说明：入组申请不生成“订单”。“我的订单”仅承载理赔类订单（权益一 购药后理赔 / 药房直付，
+   含权益二 疾病进展险权益申请的进度），提交入组后由平台消息通知结果，不进入订单列表。 */
+function addSubmittedOrder(){
+  return;   // 入组申请 → 不写入订单
+}
+/* 详情内嵌 HTML 生成器 */
+function fillOd(o,i){
+  var p=project();
+  var brand = o.brand || p.brand;
+  var isFresh = !!(o.fresh);
+  var planName = p.brand + ' · ' + (o.sub || p.planName);
+  var m=statusMeta(o.status);
+  var html='';
+  /* 头部 */
+  html+='<div class="dt-hero"><div class="grad"></div><div class="rel">'+
+    '<div style="display:flex;align-items:center;gap:10px"><span class="st">'+m.label+'</span>'+(o.fresh?'<span class="st" style="background:rgba(255,255,255,.18)">最新</span>':'')+'</div>'+
+    '<h2>'+planName+'</h2>'+
+    '<div class="meta">申请单号：<b>'+o.no+'</b><br>提交时间：'+o.time+'　项目：'+p.brand+' · 费用补偿型团体医疗保险（团险）</div>'+
+    '</div></div>';
+  /* 面板 */
+  html+='<div class="dt-panel">';
+  if(o.status==='fail'){
+    html+='<div class="reason"><b><svg><use href="#i-alert"/></svg> 不通过原因（示例）</b>'+
+      (o.failReason||'① 上传的「门诊病历 / 出院记录」关键页缺失诊疗记录；② 「购药发票」模糊无法辨认金额。请补充清晰材料后重新提交。')+'</div>';
+  }
+  html+='<div class="section-title" style="margin:6px 0 8px"><span class="bar"></span>申请材料</div>';
+  var subStatus=function(k){
+    if(o.status==='fail') return (k==='record'||k==='invoice')?'<span class="dms dms-ng">不通过</span>':'<span class="dms dms-ok">已核对</span>';
+    if(o.status==='done') return '<span class="dms dms-ok">已核对</span>';
+    if(o.status==='audit') return '<span class="dms dms-ok">已核对</span>';
+    return '<span class="dms dms-wa">待核对</span>';
+  };
+  MATERIALS.forEach(function(mt){
+    html+='<div class="dmat"><div class="thumb">'+matIcon(mt.cls)+'<i></i></div>'+
+      '<div class="dm"><b>'+mt.label+'</b><span>'+(mt.k==='invoice'?'票据1张 · jpg':'jpg · 清晰版')+'</span></div>'+
+      subStatus(mt.k)+'</div>';
+  });
+  /* 进度时间线 */
+  html+='<div class="section-title" style="margin:18px 0 12px"><span class="bar"></span>进度明细</div><ul class="tl">';
+  var tlDef=[
+    {t:'申请已提交', sub:'材料已上传，系统登记成功'},
+    {t:'材料核对', sub:'平台核验证件、诊断与票据的完整性、清晰度'},
+    {t:'提交审核', sub:'材料转合作机构/平台复核'},
+    {t:'审核结论', sub:'以合作机构审核结论为准'}
+  ];
+  var activeTxt={material:'材料核对进行中', audit:'平台/保险机构审核中', todo:'理赔待受理', done:'已审核通过', fail:'未通过'};
+  // completed = 已完成节点数；最后一个未完成节点置 on/fail
+  var completed = (o.status==='fail')?3 : (o.status==='done')?4 : {'material':1,'audit':2,'todo':3}[o.status];
+  tlDef.forEach(function(td,si){
+    var cls='';
+    if(o.status==='fail'){ cls = si<3 ? 'done' : (si===3?'fail':''); }
+    else if(o.status==='done'){ cls='done'; }
+    else { if(si<completed) cls='done'; else if(si===completed) cls='on'; }
+    var tm = (si===0)? o.time : timeAgo(o.days - si*1.2);
+    var tx='';
+    if(o.status==='fail' && si===3){ tx='未通过原因请见上方提示，补充材料后可重新提交。'; }
+    if(o.status==='done' && si===3){ tx='审核通过，保障/理赔安排已生效，可查看电子保障凭证。'; }
+    if(o.status==='todo' && si===3){ tx='理赔材料已受理，正在等待合作机构正式审核结论。'; }
+    if(o.status==='audit' && si===2){ tx='材料已核对通过，进入平台/保险机构审核环节。'; }
+    var tag='';
+    if(cls==='on') tag='<span class="st st-blue" style="font-size:10px">进行中</span>';
+    else if(cls==='fail') tag='<span class="st st-red" style="font-size:10px">未通过</span>';
+    else if(cls==='done') tag='<span class="st st-green" style="font-size:10px">完成</span>';
+    html+='<li class="'+cls+'"><div class="t">'+td.t+tag+'</div>'+
+      '<div class="ts">'+tm+'</div>'+(tx?'<div class="tx">'+tx+'</div>':'<div class="tx">'+td.sub+'</div>')+'</li>';
+  });
+  html+='</ul>';
+  html+='<div class="tip"><svg><use href="#i-info"/></svg><span>'+m.desc+(o.tip?(' '+o.tip):'')+'</span></div>';
+  html+='</div>';
+  /* 底部按钮 */
+  html+='<div class="wrap-btn" style="display:flex;gap:10px">';
+  if(o.status==='done'){ html+='<button class="btn btn-primary" style="flex:2" onclick="openVoucher()">查看电子保障凭证</button><button class="btn btn-ghost" style="flex:1" onclick="go(\'page-orders\')">返回</button>'; }
+  else if(o.status==='fail'){ html+='<button class="btn btn-ghost" style="flex:1" onclick="go(\'page-orders\')">返回</button><button class="btn btn-primary" style="flex:2" onclick="retrySubmit()">重新提交材料</button>'; }
+  else if(o.status==='material' && o.fresh){ html+='<button class="btn btn-primary" style="flex:2" onclick="go(\'page-success\')">查看提交状态</button><button class="btn btn-ghost" style="flex:1" onclick="go(\'page-orders\')">返回</button>'; }
+  else { html+='<button class="btn btn-ghost" style="flex:1" onclick="go(\'page-orders\')">返回</button><button class="btn btn-primary" style="flex:2" onclick="toast(\'该状态仅支持进度查看（演示）\')">进度查看</button>'; }
+  html+='</div><p class="mini">如对审核结果有疑问，可通过首页「客服咨询」联系客服。</p>';
+  document.getElementById('odBody').innerHTML=html;
+}
+function renderOrderDetail(o){
+  var i=ORDERS.indexOf(o); if(i<0)i=0;
+  fillOd(o,i);
+  detailNav('订单详情', 'go(\'page-orders\')');
+}
+function retrySubmit(){
+  toast('已进入补充材料流程（演示）：请回到「申请入组」重新上传');
+  setTimeout(function(){ go('page-enroll'); },500);
+}
+/* 电子保障凭证（投保信息） */
+function openVoucher(){
+  var o=CUR_ORDER||ORDERS[0];
+  var p=project();
+  var html='<div class="cfm-hero" style="background:var(--grad)"><div class="cico"><svg><use href="#i-shield"/></svg></div><h2>投保信息 · 保障凭证</h2><p>本页展示患者入组后的投保 / 用药保障摘要（演示）。正式电子凭证由合作保险公司签发。</p></div>';
+  html+='<div class="voucher" style="margin-top:-20px">'+
+    '<div class="vk"><div class="row"><div class="logo-box" style="height:44px" title="项目LOGO待定 · 示意图"><svg class="logo-ic" viewBox="0 0 24 24" aria-label="项目LOGO（示意图）" style="stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="3.6" width="18" height="16.8" rx="4.2" opacity=".55"/><circle cx="9.4" cy="9.2" r="1.6"/><path d="M4.8 16.9l3.8-3.9 2.7 2.5 3.7-3.7 4 3.9"/></svg></div>'+
+      '<h3>'+p.brand+' · '+p.planName+'</h3><span class="ver">演示凭证</span></div>'+
+      '<div class="vno">凭证号：'+o.no+'　|　保障期间：自入组成功起一年</div>'+
+      '<div class="amt">保障期内最高赔付<b> 13 盒</b><span style="font-size:11px;opacity:.9"> 项目指定药品（阿可替尼）</span></div></div>'+
+    '<div class="vbody"><table class="kv2">'+
+      '<tr><td>被保险人</td><td id="voName" style="text-align:right;font-weight:700">'+(o.fromName||'张桂芳')+'</td></tr>'+
+      '<tr><td>项目名称</td><td>'+p.brand+' · 血液系统肿瘤患者用药权益保障项目</td></tr>'+
+      '<tr><td>投保人</td><td>镁信健康（保险费用由镁信健康承担）</td></tr>'+
+      '<tr><td>理赔方式</td><td>权益一 · 药品福利权益（购药后理赔 / 药房直付）</td></tr>'+
+      '<tr><td>入组日期</td><td>'+o.time.split(' ')[0]+'</td></tr>'+
+      '<tr><td>承保机构</td><td>（合作保险机构标识 · 待公示）</td></tr></table></div>'+
+    '<div class="torn" style="margin:0;display:flex;gap:10px;padding:14px 18px;background:#fbfcfd">'+
+      '<div style="font-size:10.5px;color:var(--ink3);line-height:1.8;flex:1">本凭证内容仅供投保信息确认与流程演示，实际保障以合作保险公司正式签发的保单、条款及项目规则为准。</div>'+
+    '</div></div>';
+  html+='<div class="wrap-btn"><button class="btn btn-primary" onclick="restoreOrder()">返回订单详情</button></div>';
+  html+='<p class="mini">「投保信息」查看能力：入组 / 理赔审核完成后可在订单详情一键唤起。</p>';
+  document.getElementById('odBody').innerHTML=html;
+  detailNav('投保信息 · 保障凭证', 'restoreOrder()');
+}
+function detailNav(title, backFn){
+  var page=document.getElementById('page-orderdetail');
+  page.querySelector('h1').textContent=title;
+  page.querySelector('.back').setAttribute('onclick', backFn);
+}
+function restoreOrder(){
+  detailNav('订单详情', 'go(\'page-orders\')');
+  if(CUR_ORDER){ renderOrderDetail(CUR_ORDER); }
+}
+
+/* ================= 弹层 / 热线 / 视频 ================= */
+function openSheet(id){ document.getElementById(id).classList.add('show'); }
+function closeSheet(){ document.querySelectorAll('.sheet-mask').forEach(function(m){m.classList.remove('show');}); }
+/* ---- 企微客服二维码（演示图形：伪随机码点 + 三角定位符，不可真实扫码） ---- */
+function pseudoQrSvg(seed){
+  var N=25, C=6, P=2, S=(N+P*2)*C;
+  var h=0;
+  for(var i=0;i<seed.length;i++){ h=(h*31+seed.charCodeAt(i))>>>0; }
+  var rnd=function(){ h=(h*1664525+1013904223)>>>0; return h/4294967296; };
+  var inFinder=function(x,y){ return (x<7&&y<7)||(x>=N-7&&y<7)||(x<7&&y>=N-7); };
+  var body='';
+  for(var y=0;y<N;y++){
+    for(var x=0;x<N;x++){
+      if(inFinder(x,y) || rnd()<0.5){ continue; }
+      body+='<rect x="'+((x+P)*C)+'" y="'+((y+P)*C)+'" width="'+C+'" height="'+C+'"/>';
+    }
+  }
+  var fin=function(ox,oy){
+    var X=(ox+P)*C, Y=(oy+P)*C;
+    return '<rect x="'+X+'" y="'+Y+'" width="'+(7*C)+'" height="'+(7*C)+'"/>'+
+           '<rect x="'+(X+C)+'" y="'+(Y+C)+'" width="'+(5*C)+'" height="'+(5*C)+'" fill="#fff"/>'+
+           '<rect x="'+(X+2*C)+'" y="'+(Y+2*C)+'" width="'+(3*C)+'" height="'+(3*C)+'"/>';
+  };
+  return '<svg viewBox="0 0 '+S+' '+S+'" style="fill:#1f2733;stroke:none" aria-label="企微二维码（演示）">'+
+    body+fin(0,0)+fin(N-7,0)+fin(0,N-7)+'</svg>';
+}
+/* HL_MODE: 'all' = 首页客服咨询（按入组条件判定） / 'meixin' / 'taikang' = 我的申请内定点进入 */
+var HL_MODE='all';
+/* 品牌字样只出现在二维码中心标签（tagTxt）内，页面正文一律不体现品牌名 */
+var QR_CFG={
+  meixin:{tag:'mx', tagTxt:'镁信', name:'入组申请客服',   desc:'咨询入组、材料与审核进度'},
+  taikang:{tag:'tk', tagTxt:'泰康', name:'疾病进展险客服', desc:'咨询权益申请与理赔进度'}
+};
+function hotlineQrKeys(){
+  if(HL_MODE==='meixin'){ return ['meixin']; }
+  if(HL_MODE==='taikang'){ return ['taikang']; }
+  // 首页客服咨询：选了入组条件 1.1（新确诊）才有疾病进展险，需同时给出对应企微码
+  return (COND==='1.1') ? ['meixin','taikang'] : ['meixin'];
+}
+function renderHotline(){
+  var box=document.getElementById('hlQrSec'); if(!box){ return; }
+  var keys=hotlineQrKeys();
+  var h='<div class="qr-sec"><div class="qr-sec-h"><span class="bar"></span>企业微信客服</div><div class="qr-list">';
+  keys.forEach(function(k){
+    var c=QR_CFG[k];
+    h+='<div class="qr-item">'+
+      '<div class="qr-box">'+pseudoQrSvg(k)+'<span class="qr-tag '+c.tag+'">'+c.tagTxt+'</span></div>'+
+      '<b>'+c.name+'</b><p>'+c.desc+'</p></div>';
+  });
+  h+='</div>';
+  h+='<p class="qr-tip">'+(keys.length>1
+    ? '咨询<b>申请入组</b>请添加左侧二维码；咨询<b>疾病进展险</b>请添加右侧二维码。<br>两个企微的解答范围不同，请按需添加。'
+    : '请添加下方企微客服二维码，'+(keys[0]==='meixin'
+        ? '咨询<b>入组申请</b>相关问题。'
+        : '咨询<b>疾病进展险</b>相关问题。'))+'</p>';
+  h+='</div>';
+  box.innerHTML=h;
+  var t=document.getElementById('hlTitle');
+  if(t){
+    t.textContent = HL_MODE==='meixin' ? '入组申请客服'
+                  : HL_MODE==='taikang' ? '疾病进展险客服' : '客服支持';
+  }
+}
+/* mode 省略 = 首页客服咨询；'meixin' / 'taikang' = 我的申请内对应申请的客服入口 */
+function openHotline(mode){
+  HL_MODE = mode || 'all';
+  renderHotline();
+  openSheet('sheetHotline');
+}
+function openSample(){ openSheet('sheetSample'); }
+/* 温馨提醒「即将进入投保流程」：入组申请 → page-confirm；疾病进展险权益申请 → page-extraconfirm */
+var WARM_NEXT='page-confirm';
+function openWarm(next){ WARM_NEXT = next || 'page-confirm'; openSheet('sheetWarm'); }
+function warmGo(){ closeSheet(); go(WARM_NEXT); }
+/* （视频介绍功能已移除：视频按钮与独立视频页均删除，FAQ 并入首页） */
+
+/* ========== 疾病进展险权益（权益二 · 疾病进展保险）申请（入组条件 1） ========== */
+var EXTRA = {mats:{}, hg:{hg1:false, hg2:false, hg3:false}};
+var EXTRA_SUBMITTED = false;
+var EXTRA_REUSE = [
+  {t:'身份证', d:'身份证 · 人像面 / 国徽面'},
+  {t:'诊断证明 / 出院记录', d:'诊断证明 + 出院记录'},
+  {t:'处方', d:'项目指定药品的处方'},
+  {t:'购药发票', d:'与处方对应的购药发票'}
+];
+/* 补充材料清单，对应《入组申请材料（适用于权益二）》 */
+var EXTRA_NEED = [
+  {k:'diag',   t:'诊断证明 + 出院记录', req:true,  tip:'需体现患者的姓名、诊断结果、诊断日期、医院名称、医生签名或盖章，以及患者既往未使用过任何系统性抗血液肿瘤治疗史'},
+  {k:'presc',  t:'项目指定药品的处方', req:true,  tip:'需体现患者本人姓名、处方开具日期、药品名称、数量及规格'},
+  {k:'invoice',t:'购药发票', req:false, tip:'发票内容需体现药品名称、购药数量及价格'},
+  {k:'blood',  t:'血常规', req:false, tip:''},
+  {k:'smear',  t:'外周血涂片报告', req:false, tip:''},
+  {k:'flow',   t:'流式细胞免疫分型报告', req:false, tip:''},
+  {k:'marrow', t:'骨髓穿刺病理报告', req:false, tip:''},
+  {k:'fish',   t:'细胞遗传学（FISH）报告', req:false, tip:''},
+  {k:'gene',   t:'基因检测报告', req:false, tip:''},
+  {k:'image',  t:'影像学检查报告（PET-CT / B超 / CT 等）', req:false, tip:''}
+];
+function extraBaseInfo(){
+  var f=function(id){ var el=document.getElementById(id); return el ? (el.value||'') : ''; };
+  var sp=samplePerson();
+  return {
+    '患者姓名': f('f_name') || sp.name,
+    '身份证号': f('f_idno') ? idNoShow(f('f_idno')) : idNoShow(sp.idno),
+    '证件有效期': f('f_valid') || '长期',
+    '联系电话': f('f_mobile') || '135****8866',
+    '入组条件': condLabel()
+  };
+}
+function renderExtraReuse(){
+  var box=document.getElementById('exReuseList'); if(!box){ return; }
+  var h='';
+  var idNote = EXTRA.hasId ? '身份证 · 人像面 / 国徽面' : '身份证（入组时如已上传，可直接沿用）';
+  h+='<div class="mi-done"><span class="mui"><svg><use href="#i-check"/></svg></span>'+
+     '<span class="mtx"><b>身份证 · 已带入</b><span>'+idNote+'（沿用入组申请材料，无需重复上传）</span></span></div>';
+  var names = EXTRA.extraNames || [];
+  names.forEach(function(nm){
+    h+='<div class="mi-done"><span class="mui"><svg><use href="#i-check"/></svg></span>'+
+       '<span class="mtx"><b>'+nm+' · 已带入</b><span>沿用入组申请已上传材料，<b>无需重复上传</b></span></span></div>';
+  });
+  box.innerHTML=h;
+}
+/* 入组时已上传的材料：自动带出并去重（已提交过的材料在新申请中免传） */
+function extraSyncExisting(){
+  var i;
+  // 1) 入组「证明材料」区已上传的每张材料，按名称去重后直接带入
+  for(i=0;i<DOCS.length;i++){
+    EXTRA.extraNames = EXTRA.extraNames || [];
+    if(EXTRA.extraNames.indexOf(DOCS[i].t) < 0){ EXTRA.extraNames.push(DOCS[i].t); }
+  }
+  // 2) 入组表单中已上传的身份证 / 处方 / 发票，与补充材料同名项直接免传
+  if(state.mats.id_front || state.mats.id_back){ EXTRA.hasId=true; }
+  if(state.mats.presc){ extraSet('presc', '已带入入组材料（无需重复上传）', true); }
+  // 3) 入组时所传材料名称与本次补充材料项同名 → 直接视为已提供
+  EXTRA_NEED.forEach(function(it){
+    if(EXTRA.mats[it.k]){ return; }
+    var hit=null;
+    (EXTRA.extraNames||[]).forEach(function(nm){
+      if(hit){ return; }
+      if(nm.indexOf(it.t) >= 0 || it.t.indexOf(nm) >= 0){ hit=nm; }
+      if(it.k==='presc' && nm.indexOf('处方') >= 0){ hit=nm; }
+      if(it.k==='diag' && (nm.indexOf('出院记录') >= 0 || nm.indexOf('病历') >= 0)){ hit=nm; }
+    });
+    if(hit){ extraSet(it.k, '已带入：'+hit+'（无需重复上传）', true); }
+  });
+}
+function renderExtraNeed(){
+  var box=document.getElementById('exNeedList'); if(!box){ return; }
+  var h='';
+  EXTRA_NEED.forEach(function(it){
+    var done=!!EXTRA.mats[it.k];
+    h+='<div class="material-item" style="padding:9px 2px"><div class="mn">'+
+        '<span class="no">'+(it.req?'✔':'○')+'</span>'+
+        '<div class="mbody">'+it.t+
+          '<span class="tag '+(it.req?'tag-req':'tag-opt')+'">'+(it.req?'必需':'非必传')+'</span>'+
+          (it.tip?('<span class="min-line">＊ '+it.tip+'</span>'):'')+
+        '</div></div>';
+    if(done){
+      h+='<div class="mi-done" style="margin-left:30px"><span class="mui"><svg><use href="#i-check"/></svg></span>'+
+         '<span class="mtx"><b>已上传：'+EXTRA.mats[it.k]+'</b><span>如需更换请点击右侧</span></span>'+
+         '<button onclick="extraPick(\''+it.k+'\')">重新上传</button></div>';
+    } else {
+      h+='<div class="up-row" style="margin-left:30px">'+
+         '<button class="up-btn" onclick="extraPick(\''+it.k+'\')"><svg><use href="#i-upload"/></svg>点击上传</button>'+
+         '<button class="demo-btn" onclick="extraDemo(\''+it.k+'\')">演示上传</button>'+
+         '</div>';
+    }
+    h+='</div>';
+  });
+  box.innerHTML=h;
+}
+function renderExtraBasic(){
+  var box=document.getElementById('exBasic'); if(!box){ return; }
+  var d=extraBaseInfo(); var h='<table class="kv">';
+  Object.keys(d).forEach(function(k){ h+='<tr><td>'+k+'</td><td class="kval">'+d[k]+'</td></tr>'; });
+  h+='</table><div class="fnote" style="margin:8px 2px 0"><i>＊</i><span>以上信息自动带出，如需修改请返回入组申请页调整。</span></div>';
+  box.innerHTML=h;
+}
+function renderExtraAll(){ renderExtraReuse(); renderExtraNeed(); renderExtraBasic(); }
+function extraPick(k){
+  var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+  inp.onchange=function(){ if(inp.files && inp.files[0]){ extraSet(k, inp.files[0].name); } };
+  inp.click();
+}
+function extraDemo(k){ extraSet(k, '补充材料（演示）.jpg'); }
+function extraSet(k,name,quiet){
+  var it=null; EXTRA_NEED.forEach(function(x){ if(x.k===k){ it=x; } });
+  EXTRA.mats[k]=name;
+  renderExtraNeed();
+  if(!quiet){ toast('已上传：'+(it?it.t:'材料')); }
+}
+/* 去重说明：入组阶段已提交的材料，在疾病进展险权益（权益二）申请中按名称匹配后自动带出，不再要求重复上传 */
+function toggleHg(id){
+  var el=document.getElementById(id); if(!el){ return; }
+  el.classList.toggle('on');
+  EXTRA.hg[id]=el.classList.contains('on');
+}
+function openExtra(){
+  extraSyncExisting();   // 先带入入组已提交材料（去重）
+  renderExtraAll();
+  go('page-extra');
+}
+function submitExtra(){
+  var miss='';
+  EXTRA_NEED.forEach(function(it){ if(it.req && !EXTRA.mats[it.k]){ miss=it.t; } });
+  if(miss){ toast('请先上传必需材料：'+miss); return; }
+  if(!EXTRA.hg.hg1 || !EXTRA.hg.hg2 || !EXTRA.hg.hg3){ toast('请先确认健康告知全部内容'); return; }
+  renderExtraConfirm();
+  openWarm('page-extraconfirm');   // 先弹温馨提醒：即将进入投保流程
+}
+/* 疾病进展险权益 · 确认投保页：协议强制逐份阅读 + 患者本人签名（无第三方实名认证） */
+function renderExtraConfirm(){
+  var p=project();
+  var f=function(id){ var el=document.getElementById(id); return el ? (el.value||'') : ''; };
+  var sp=samplePerson();
+  setTxt('exPlanName', p.brand + ' · 疾病进展险权益保障计划');
+  setTxt('exOrderNo', '申请单号：拟于提交后生成');
+  setTxt('exSumName', f('f_name') || sp.name);
+  setTxt('exSumIdno', f('f_idno') ? idNoShow(f('f_idno')) : idNoShow(sp.idno));
+  setTxt('exSumMobile', f('f_mobile') || '138****8000');
+  setTxt('exSumRef', applyNo());
+  var done=0;
+  EXTRA_NEED.forEach(function(it){ if(EXTRA.mats[it.k]){ done++; } });
+  setTxt('exSumMats', '已上传 '+done+' 项 / 共 '+EXTRA_NEED.length+' 项');
+  setTxt('exSumHg', (EXTRA.hg.hg1 && EXTRA.hg.hg2 && EXTRA.hg.hg3) ? '已全部确认' : '未完成');
+  // 进入确认页前重置协议勾选与签名（本流程无实名认证环节）
+  agReset('extra');
+  clearSign('extra');
+}
+function doSubmitExtra(){
+  if(!AG_ST.extra.all){ toast('请先逐份阅读并同意全部协议'); startAgreeRead('extra'); return; }
+  if(!SIGNED_ST.extra){ toast('请先完成患者本人签名'); return; }
+  EXTRA_SUBMITTED=true;
+  addExtraOrder();
+  toast('疾病进展险权益申请已提交（演示）');
+  setTimeout(function(){ go('page-success'); refreshExtraEntry(); }, 500);
+}
+function addExtraOrder(){
+  // 疾病进展险权益申请单据（理赔/保障类，进入「我的订单」订单列表）
+  var p=project();
+  EXTRA_ORDER={
+    brand:p.brand, sub:'疾病进展险权益申请', status:'material', days:0,
+    tip:'疾病进展险权益申请已提交，平台正在核对补充材料。', fresh:true,
+    no:'HL'+nowStr().replace(/[- :]/g,'').slice(2),
+    time: nowStr(),
+    fromName: (document.getElementById('f_name')||{}).value || samplePerson().name
+  };
+  ORDERS.unshift(EXTRA_ORDER);
+  /* 「我的申请」按实际提交记录展示，提交几次就有几条（最新在前） */
+  EXTRA_APPLIES.unshift({no:EXTRA_ORDER.no, time:EXTRA_ORDER.time});
+}
+var EXTRA_ORDER=null;      // 最近一次提交的疾病进展险权益申请
+var EXTRA_APPLIES=[];      // 全部已提交的疾病进展险权益申请记录（最新在前）
+/* 是否触发疾病进展险权益（权益二）：入组条件 1.1（新确诊）且已完成入组提交 */
+function extraEligible(){ return (COND==='1.1' && APPLIED); }
+function refreshExtraEntry(){
+  var eligible = extraEligible();
+  var online = (SLOT==='2');            // 档2（9/20 后）权益已开放，才可进入申请
+  // 1) 提交成功页：档1 仅提醒“近日上线”；档2 已提交后给回执（领取由提交时的弹窗完成）
+  var n=document.getElementById('extraNoticeWrap');
+  var d=document.getElementById('extraDoneWrap');
+  if(n){ n.style.display = (eligible && !online) ? 'block' : 'none'; }
+  if(d){ d.style.display = (eligible && online && EXTRA_SUBMITTED) ? 'block' : 'none'; }
+  // 2) 项目介绍页入口区：仅「选项 1.1 + 已提交入组」时展示，其余情况（1.2 / 选项 2 / 未提交）不展示
+  //    入口区为单行 flex 等分布局，显隐由 flex 自动均分，无需切换列数
+  var entry=document.getElementById('entryExtra');
+  var tag=document.getElementById('entryExtraTag');
+  if(entry){ entry.style.display = eligible ? 'flex' : 'none'; }
+  if(tag){
+    tag.textContent = EXTRA_SUBMITTED ? '已申请' : (online ? '推荐' : '敬请期待');
+    tag.className = 'entry-done' + ((!EXTRA_SUBMITTED && !online) ? ' wait' : '');
+  }
+}
+/* 首页「疾病进展险权益」入口：9/20 前尚未开放，仅提示；9/20 后可进入申请 */
+function openExtraEntry(){
+  if(SLOT==='2'){ openExtra(); }
+  else { toast('疾病进展险权益尚未开放，敬请期待'); }
+}
+/* 入组条件 1.1 提交入组后：档1 只提醒（由 refreshExtraEntry 渲染），档2 弹窗询问是否领取 */
+function maybeAskExtra(){
+  if(!extraEligible() || EXTRA_SUBMITTED){ return; }
+  if(SLOT==='1'){ return; }
+  openSheet('sheetExtraAsk');
+}
+function extraAskYes(){   // 选“是” → 进入疾病进展险权益领取页
+  closeSheet();
+  setTimeout(function(){ openExtra(); }, 220);
+}
+
+/* ================= 提交审核 ================= */
+function doSubmit(){
+  if(!AG_ST.main.all){ toast('请先勾选并同意全部协议'); return; }
+  if(!AUTH_OK){ toast('请先完成实名认证后签名'); startSignFlow(); return; }
+  if(!SIGNED_ST.main){ toast('请先完成患者本人签名'); return; }
+  APPLIED = true;          // 入组已申请 → 首页底部按钮切换为「申请理赔」
+                             // 注意：入组申请不生成订单，结果由平台消息通知
+  syncDock();
+  /* 提交结果：静态消息页（入组条件 1.1 按时间档追加提醒 / 弹窗） */
+  refreshExtraEntry();
+  go('page-success');
+  maybeAskExtra();
+}
+
+/* ================= 时间档（手机框之外的演示开关） =================
+   SLOT='1' 9/18-9/20 权益未上线 → 提交入组后仅提醒“近日上线”
+   SLOT='2' 9/20 后   权益已上线 → 提交入组后弹窗询问是否领取 */
+var SLOT = '1';
+function setSlot(s, quiet){
+  SLOT = String(s);
+  var btns=document.querySelectorAll('.demo-bar .sl[data-slot]');
+  for(var i=0;i<btns.length;i++){
+    btns[i].classList.toggle('on', btns[i].getAttribute('data-slot')===SLOT);
+  }
+  refreshExtraEntry();
+  if(!quiet){ toast(SLOT==='1' ? '时间档：9月18日 - 9月20日（疾病进展险权益未上线）' : '时间档：9月20日后（疾病进展险权益已上线）'); }
+}
+
+/* ================= 我的申请（入组申请状态） =================
+   业务：入组申请提交后需平台审核，结果为 未申请 / 待审核 / 审核通过 / 审核驳回
+   状态由手机框之外的演示开关切换 */
+var APPLY_STATE = 'none';   // 默认：未申请
+var APPLY_CFG = {
+  none:{label:'未申请', key:'st-gray',
+    desc:'您还没有提交入组申请。上传身份证件、诊断与处方等材料并签署协议后即可提交，平台将在 1 个工作日内完成核对。'},
+  pending:{label:'待审核',   key:'st-blue',
+    desc:'平台正在核对您提交的入组材料，通常在 1 个工作日内完成核对，请留意平台消息通知。'},
+  pass:{label:'审核通过', key:'st-green',
+    desc:'您的入组申请已审核通过并完成投保（投保人：镁信健康），您已成功加入本项目，可申请项目权益。'},
+  reject:{label:'审核驳回', key:'st-red',
+    desc:'您的入组申请未通过审核，请按上方原因补充 / 更换材料后重新提交。'}
+};
+function setApplyState(s, quiet){
+  APPLY_STATE = String(s);
+  var btns=document.querySelectorAll('.demo-bar .sl[data-apply]');
+  for(var i=0;i<btns.length;i++){
+    btns[i].classList.toggle('on', btns[i].getAttribute('data-apply')===APPLY_STATE);
+  }
+  renderMyApply();
+  if(!quiet){
+    var c=APPLY_CFG[APPLY_STATE]||APPLY_CFG.none;
+    toast('入组申请状态：'+c.label);
+  }
+}
+/* 首页「我的申请」入口：未申请时先提示，再引导到申请入组页 */
+function openMyApply(){
+  if(APPLY_STATE==='none'){
+    toast('暂未申请入组');
+    go('page-enroll');
+  } else {
+    go('page-myapply');
+  }
+}
+function applyCondLabel(){
+  var t=condLabel();
+  if(t && t!=='—'){ return t; }
+  return '选项 1 · 1.1 新确诊患者（既往从未接受过抗血液系统肿瘤治疗）· 成人慢性淋巴细胞白血病（CLL）/ 成人小淋巴细胞淋巴瘤（SLL）';
+}
+function applyNo(){
+  var d=new Date(); var p=function(n){ return n<10?'0'+n:n; };
+  return 'AK'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'0001';
+}
+function renderMyApply(){
+  var box=document.getElementById('maBody'); if(!box){ return; }
+  var c=APPLY_CFG[APPLY_STATE]||APPLY_CFG.none;
+  var p=project();
+
+  /* 未申请：空态，无申请单号与进度 */
+  if(APPLY_STATE==='none'){
+    var eh='<div class="dt-hero"><div class="grad"></div><div class="rel">'+
+      '<div style="display:flex;align-items:center;gap:10px"><span class="st">'+c.label+'</span></div>'+
+      '<h2>入组申请</h2>'+
+      '<div class="meta">尚未提交入组申请</div>'+
+      '</div></div>';
+    eh+='<div class="dt-panel">'+
+      '<div class="empty" style="padding:34px 12px"><svg><use href="#i-doc"/></svg>'+
+      '<b>您还没有提交入组申请</b>'+
+      '<p>上传身份证件、诊断与处方等入组材料，<br>阅读并签署协议后即可提交。</p></div>'+
+      '<div class="tip"><svg><use href="#i-info"/></svg><span>'+c.desc+'</span></div>'+
+      '</div>';
+    eh+='<div class="wrap-btn"><button class="btn btn-primary" onclick="go(\'page-enroll\')">去申请入组</button></div>';
+    eh+='<p class="mini">提交后可随时在本页查看审核进度。</p>';
+    box.innerHTML=eh;
+    return;
+  }
+
+  var f=function(id){ var el=document.getElementById(id); return el ? (el.value||'') : ''; };
+  var sp=samplePerson();
+  var name  = f('f_name') || sp.name;
+  var idno  = f('f_idno') ? idNoShow(f('f_idno')) : idNoShow(sp.idno);
+  var mobile= f('f_mobile') || '138****8000';
+  var submitted = (APPLY_STATE==='pass') ? timeAgo(3) : (APPLY_STATE==='reject') ? timeAgo(2) : nowStr();
+
+  var html='<div class="section-title"><span class="bar"></span>申请记录</div><div class="ma-list">';
+
+  /* 申请一：患者入组申请 */
+  html+='<div class="ma-card">'+
+    '<div class="ma-top">'+
+      '<div class="ma-ico"><svg><use href="#i-user"/></svg></div>'+
+      '<div class="ma-t"><b>患者入组申请</b><span>'+p.brand+' · 费用补偿型团体医疗保险（团险）</span></div>'+
+      '<span class="st '+c.key+'">'+c.label+'</span>'+
+    '</div>';
+  if(APPLY_STATE==='reject'){
+    html+='<div class="reason"><b><svg><use href="#i-alert"/></svg> 驳回原因（示例）</b>'+
+      '① 上传的「诊断证明 + 出院记录」未体现诊断日期与医院签章；②「项目指定药品的处方」未体现药品数量及规格。请补充清晰材料后重新提交。</div>';
+  }
+  html+='<table class="kv2">'+
+      '<tr><td>患者姓名</td><td>'+name+'</td></tr>'+
+      '<tr><td>身份证号</td><td>'+idno+'</td></tr>'+
+      '<tr><td>联系方式</td><td>'+mobile+'</td></tr>'+
+      '<tr><td>入组条件</td><td style="text-align:left;line-height:1.75">'+applyCondLabel()+'</td></tr>'+
+      '<tr><td>投保人</td><td>镁信健康</td></tr>'+
+      '<tr><td>当前状态</td><td>'+c.label+'</td></tr>'+
+    '</table>'+
+    '<div class="oi-foot"><span class="no">申请单号 '+applyNo()+'</span><span>提交于 '+submitted+'</span></div>'+
+    '<div class="ma-note">'+c.desc+'</div>'+
+    '<div class="ma-acts"><button class="ma-btn" onclick="openHotline(\'meixin\')">'+
+      '<svg><use href="#i-phone"/></svg>联系客服咨询</button></div>'+
+  '</div>';
+
+  /* 申请二：疾病进展险权益申请（权益二）
+     条数取决于实际提交次数，不受入组条件是否为 1.1 限制；状态只有「未申请 / 待审核」 */
+  var exRows = function(stTxt){
+    return '<table class="kv2">'+
+      '<tr><td>权益内容</td><td>每盒 1000 元保险给付，至多 13 盒</td></tr>'+
+      '<tr><td>关联入组申请</td><td>'+applyNo()+'</td></tr>'+
+      '<tr><td>当前状态</td><td>'+stTxt+'</td></tr>'+
+    '</table>';
+  };
+  var exHead = function(stCls, stTxt){
+    return '<div class="ma-top">'+
+      '<div class="ma-ico"><svg><use href="#i-shield"/></svg></div>'+
+      '<div class="ma-t"><b>疾病进展险权益申请</b><span>权益二 · 疾病进展保险</span></div>'+
+      '<span class="st '+stCls+'">'+stTxt+'</span>'+
+    '</div>';
+  };
+  if(EXTRA_APPLIES.length){
+    EXTRA_APPLIES.forEach(function(a){
+      html+='<div class="ma-card">'+ exHead('st-blue','待审核') + exRows('待审核') +
+        '<div class="oi-foot"><span class="no">申请单号 '+a.no+'</span><span>提交于 '+a.time+'</span></div>'+
+        '<div class="ma-note">平台正在核对您提交的补充材料，请留意平台消息通知。</div>'+
+        '<div class="ma-acts"><button class="ma-btn" onclick="openHotline(\'taikang\')">'+
+          '<svg><use href="#i-phone"/></svg>联系客服咨询</button></div>'+
+      '</div>';
+    });
+  } else {
+    html+='<div class="ma-card">'+ exHead('st-gray','未申请') + exRows('未申请') +
+      '<div class="ma-note">可在首页「疾病进展险权益」入口提交申请。</div>'+
+      '<div class="ma-acts"><button class="ma-btn" onclick="openHotline(\'taikang\')">'+
+        '<svg><use href="#i-phone"/></svg>联系客服咨询</button></div>'+
+    '</div>';
+  }
+
+  html+='</div>';
+
+  /* 底部操作 */
+  html+='<div class="wrap-btn" style="display:flex;gap:10px">';
+  if(APPLY_STATE==='reject'){
+    html+='<button class="btn btn-ghost" style="flex:1;width:auto;min-width:0" onclick="go(\'page-home\')">返回首页</button>'+
+          '<button class="btn btn-primary" style="flex:2;width:auto;min-width:0" onclick="retrySubmit()">重新提交材料</button>';
+  } else if(APPLY_STATE==='pass'){
+    html+='<button class="btn btn-ghost" style="flex:1;width:auto;min-width:0" onclick="go(\'page-home\')">返回首页</button>'+
+          '<button class="btn btn-primary" style="flex:2;width:auto;min-width:0" onclick="go(\'page-orders\')">查看我的订单</button>';
+  } else {
+    html+='<button class="btn btn-primary" onclick="go(\'page-home\')">返回首页</button>';
+  }
+  html+='</div><p class="mini">如对审核结果有疑问，可通过首页「客服咨询」联系客服。</p>';
+
+  box.innerHTML=html;
+}
+
+/* ================= 商保服务专员（首页固定入口） =================
+   城市 → 对接的商保服务专员 → 联系方式（演示数据，可自行替换） */
+var SPECIALISTS = [
+  {c:'北京',   n:'王 敏',  t:'138 0013 8001'},
+  {c:'上海',   n:'李承泽', t:'138 0013 8002'},
+  {c:'广州',   n:'陈晓岚', t:'138 0013 8003'},
+  {c:'深圳',   n:'周子墨', t:'138 0013 8004'},
+  {c:'杭州',   n:'孙一鸣', t:'138 0013 8005'},
+  {c:'南京',   n:'郑雅文', t:'138 0013 8006'},
+  {c:'成都',   n:'赵佳宁', t:'138 0013 8007'},
+  {c:'武汉',   n:'吴思远', t:'138 0013 8008'},
+  {c:'西安',   n:'冯昊然', t:'138 0013 8009'},
+  {c:'济南',   n:'许静怡', t:'138 0013 8010'},
+  {c:'长沙',   n:'黄庭轩', t:'138 0013 8011'},
+  {c:'沈阳',   n:'林 澈',  t:'138 0013 8012'}
+];
+function renderSpecialists(){
+  var box=document.getElementById('spBody'); if(!box){ return; }
+  var h='';
+  SPECIALISTS.forEach(function(s){
+    h+='<tr><td class="sp-c">'+s.c+'</td><td class="sp-n">'+s.n+'</td>'+
+       '<td class="sp-t"><button onclick="toast(\'已唤起拨号：'+s.t+'（演示）\')">'+
+       '<svg><use href="#i-phone"/></svg>'+s.t+'</button></td></tr>';
+  });
+  box.innerHTML=h;
+}
+
+/* ================= 初始化 ================= */
+function init(){
+  applyTheme();        // 单一项目：安康可期
+  renderMats();
+  renderOrders();      // ORDERS 为空时按当前项目 seed
+  var st=document.getElementById('sbTime'); if(st){ st.textContent=nowStr().split(' ')[1].slice(0,5); }
+  device.classList.add('topgrad');   // 落地页为「项目介绍」（顶部渐变，状态栏白色）
+  device.classList.add('homedock');  // 落地页显示底部「申请入组」悬浮按钮
+  syncDock();
+  bindSign('main');    // 入组确认页签名画板（需实名认证）
+  bindSign('extra');   // 疾病进展险权益确认页签名画板（无需实名认证）
+  updateSignUI();
+  renderSpecialists(); // 商保服务专员对照表
+  setSlot(SLOT, true); // 时间档默认档1（项目 9/18 开启）
+  setApplyState(APPLY_STATE, true);   // 入组申请状态默认「待审核」
+}
+init();
+</script>
+</body>
+</html>
